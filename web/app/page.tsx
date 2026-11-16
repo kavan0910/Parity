@@ -8,6 +8,7 @@ import { STEPS, TARGETS } from "@/components/MigrationJourney";
 import { ScrollStory } from "@/components/ScrollStory";
 import { StoryPanel } from "@/components/StoryPanels";
 import { Spotlight } from "@/components/Spotlight";
+import { ArcRing, SegmentRing } from "@/components/BentoArt";
 import { Reveal3D } from "@/components/Reveal3D";
 import { Tilt3D } from "@/components/Tilt3D";
 import { CountUp } from "@/components/CountUp";
@@ -277,27 +278,21 @@ export default function Landing() {
               <Reveal3D className="s3">
                 <div className="card3d glass h-full rounded-3xl p-6">
                   <p className="pill"><i aria-hidden="true" />recorded cases</p>
-                  <div className="mt-5 flex items-center gap-5">
-                    <div className="prog" aria-hidden="true"><svg viewBox="0 0 100 100"><circle className="bg" cx="50" cy="50" r="46" /><circle className="fg" cx="50" cy="50" r="46" /></svg><span className="val">24/24</span></div>
-                    <div>
-                      <p className="display tnum text-5xl text-accent"><CountUp to={24} post=" / 24" /></p>
-                    </div>
-                  </div>
-                  <p className="mt-4 text-sm text-muted">{RESULTS[0]?.text}</p>
-                  <div className="dotgrid24" aria-hidden="true">{Array.from({ length: 24 }, (_, k) => <i key={k} style={{ "--k": k } as React.CSSProperties} />)}</div>
+                  <div className="my-5 flex justify-center"><SegmentRing n={24} label="of 24 matched" /></div>
+                  <p className="text-sm text-muted">{RESULTS[0]?.text}</p>
                 </div>
               </Reveal3D>
               <Reveal3D className="s4" delay={0.08}>
-                <div className="card3d glass h-full rounded-3xl p-6">
-                  <p className="pill"><i aria-hidden="true" />fuzz variants</p>
+                <div className="card3d glass flex h-full flex-col rounded-3xl p-6">
+                  <p className="pill self-start"><i aria-hidden="true" />fuzz variants</p>
                   <p className="display tnum mt-4 text-5xl text-accent"><CountUp to={90} /></p>
                   <p className="mt-2 max-w-md text-sm text-muted">{RESULTS[1]?.text}</p>
                   <div className="fuzz" aria-hidden="true">{FUZZ.map((h, k) => <i key={k} style={{ "--h": `${h}%`, "--k": k } as React.CSSProperties} />)}</div>
                 </div>
               </Reveal3D>
               <Reveal3D className="s3" delay={0.04}>
-                <div className="card3d glass h-full rounded-3xl p-6">
-                  <p className="pill"><i aria-hidden="true" />cost to map an app</p>
+                <div className="card3d glass flex h-full flex-col rounded-3xl p-6">
+                  <p className="pill self-start"><i aria-hidden="true" />cost to map an app</p>
                   <p className="display tnum mt-4 text-5xl text-accent"><CountUp to={0.077} pre="$" decimals={3} /></p>
                   <p className="mt-2 text-sm text-muted">{RESULTS[3]?.text}</p>
                   <div className="costbar" aria-hidden="true"><i /><s /></div>
@@ -307,11 +302,8 @@ export default function Landing() {
               <Reveal3D className="s3" delay={0.1}>
                 <div className="card3d glass h-full rounded-3xl p-6">
                   <p className="pill"><i aria-hidden="true" />cited evidence</p>
-                  <div className="mt-4 flex items-center gap-4">
-                    <div className="prog" style={{ width: 96, height: 96 }} aria-hidden="true"><svg viewBox="0 0 100 100"><circle className="bg" cx="50" cy="50" r="46" /><circle className="fg" cx="50" cy="50" r="46" /></svg></div>
-                    <p className="display tnum text-5xl text-accent"><CountUp to={100} post="%" /></p>
-                  </div>
-                  <p className="mt-3 text-sm text-muted">{RESULTS[2]?.text}</p>
+                  <div className="my-5 flex justify-center"><ArcRing value={100} label="verified" /></div>
+                  <p className="text-sm text-muted">{RESULTS[2]?.text}</p>
                 </div>
               </Reveal3D>
               <Reveal3D className="s3" delay={0.16}>

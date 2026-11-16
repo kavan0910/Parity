@@ -273,3 +273,34 @@ html:has(.lp), body:has(.lp) { background: #050605; }
 .lp h1.display { text-wrap: balance; }
 .lp .display em.grad { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent); }
 .lp .display em.grad .w { background: linear-gradient(100deg, #f3f6ec 0%, var(--accent) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-right: .04em; }
+
+/* bento rings */
+.gring { position: relative; width: 168px; height: 168px; }
+.gring svg { position: relative; width: 100%; height: 100%; overflow: visible; }
+.gring-glow { position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(194,245,66,.2), transparent 75%); filter: blur(10px); }
+.gring-val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.gring-val b { font: 500 38px/1 var(--font-sans); letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gring-val > span { margin-top: 6px; font: 11px var(--font-mono); color: var(--muted); }
+.gring .seg { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(194,245,66,.7)); }
+.gring .tick { stroke: rgba(255,255,255,.14); stroke-width: .9; stroke-linecap: round; }
+.gring .tick.lit { stroke: rgba(194,245,66,.75); }
+.gring .arc-bg { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 3; }
+.gring .arc-fg { fill: none; stroke: url(#arcg); stroke-width: 3.5; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(194,245,66,.65)); }
+.gring .scan { transform-origin: 60px 60px; }
+.gring .scan circle { fill: #fff; filter: drop-shadow(0 0 5px var(--accent)); }
+.fuzz { height: 120px; margin-top: auto; padding-top: 24px; box-sizing: content-box; }
+.costbar { margin-top: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .gring .seg { stroke: rgba(255,255,255,.12); filter: none; }
+  .in .gring .seg { animation: seglit .5s ease forwards; animation-delay: calc(var(--k) * 70ms + .2s); }
+  .in .gring .tick.lit { animation: ticklit .4s ease both; animation-delay: calc(var(--k) * 22ms + .2s); }
+  .gring .tick.lit { stroke: rgba(255,255,255,.14); }
+  .in .gring .arc-fg { animation: arcdraw 1.8s cubic-bezier(.3,.7,.2,1) .2s both; }
+  .in .gring .scan { animation: scanspin 7s linear 1.2s infinite; }
+  .gring-glow { animation: glowbreath 4s ease-in-out infinite; }
+}
+@keyframes seglit { to { stroke: var(--accent); filter: drop-shadow(0 0 3px rgba(194,245,66,.7)); } }
+@keyframes ticklit { from { stroke: rgba(255,255,255,.14); } to { stroke: rgba(194,245,66,.75); } }
+@keyframes arcdraw { from { stroke-dasharray: 0 400; } }
+@keyframes scanspin { to { transform: rotate(360deg); } }
+@keyframes glowbreath { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
