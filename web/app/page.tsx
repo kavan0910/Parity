@@ -4,7 +4,10 @@ import { Logo } from "@/components/Brand";
 import { Aurora } from "@/components/Aurora";
 import "./landing.css";
 import { ConfidenceMeter, LinkButton, TypeGlyph } from "@/components/ui";
-import { MigrationJourney, TARGETS } from "@/components/MigrationJourney";
+import { STEPS, TARGETS } from "@/components/MigrationJourney";
+import { ScrollStory } from "@/components/ScrollStory";
+import { StoryPanel } from "@/components/StoryPanels";
+import { Spotlight } from "@/components/Spotlight";
 import { Reveal3D } from "@/components/Reveal3D";
 import { Tilt3D } from "@/components/Tilt3D";
 import { CountUp } from "@/components/CountUp";
@@ -96,6 +99,7 @@ export default function Landing() {
       <div className="lp-veil" aria-hidden="true" />
       <div className="lp-body">
       <ScrollProgress />
+      <Spotlight />
       {jsonLd().map((d, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, "\\u003c") }} />
       ))}
@@ -121,7 +125,8 @@ export default function Landing() {
             <div>
               <p className="pill rise mb-6"><i aria-hidden="true" />legacy application migration · early access</p>
               <h1 className="display rise rise-1 text-[3rem] sm:text-6xl lg:text-[4.6rem]">
-                Migrate legacy apps. <em className="grad">Prove parity.</em>
+                {["Migrate", "legacy", "apps."].map((w, i) => <span key={w} className="w" style={{ "--i": i } as React.CSSProperties}>{w}{" "}</span>)}
+                <em className="grad">{["Prove", "parity."].map((w, i) => <span key={w} className="w" style={{ "--i": i + 3 } as React.CSSProperties}>{w}{i === 0 ? " " : ""}</span>)}</em>
               </h1>
               <p className="rise rise-2 mt-6 max-w-xl text-lg text-muted">
                 Upgrade to the latest version or move to a new stack, one slice at a time. Parity records how your running app behaves and shows, case by case, that the new one answers the same way.
@@ -207,7 +212,13 @@ export default function Landing() {
               <h2 id="how-h" className="display max-w-3xl text-4xl sm:text-[3.4rem]">Five steps from the app you have to the app <em>you want.</em></h2>
               <p className="mt-4 max-w-2xl text-muted">You cannot migrate safely what you cannot describe, so step 1 maps the legacy app. Everything after it is built on that approved map.</p>
             </Reveal3D>
-            <Reveal3D className="mt-10" delay={0.1}><MigrationJourney level={3} animate /></Reveal3D>
+            <div className="mt-12">
+              <ScrollStory
+                steps={STEPS}
+                stage={([0, 1, 2, 3, 4] as const).map((n) => <StoryPanel key={n} n={n} />)}
+                inline={([0, 1, 2, 3, 4] as const).map((n) => <StoryPanel key={n} n={n} />)}
+              />
+            </div>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <Reveal3D>
                 <div className="card3d h-full rounded-2xl border border-line bg-surface p-6">

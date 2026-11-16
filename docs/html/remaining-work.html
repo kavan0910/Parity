@@ -222,6 +222,11 @@ main>h1{display:none}
 @keyframes mmarch{to{stroke-dashoffset:-18}}
 @keyframes mflash{0%,40%{background:color-mix(in srgb,var(--teal,#0f766e) 22%,transparent)}100%{background:transparent}}
 @keyframes mfade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.mribbons{position:fixed;inset:0;width:100%;height:100vh;z-index:-1;pointer-events:none;opacity:.5;-webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.25) 60%,transparent);mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.25) 60%,transparent)}
+@media print{.mribbons{display:none}}
+html.js-motion{background:var(--bg)}
+html.js-motion body{background:transparent}
+html.js-motion .hero{background-color:transparent}
 </style></head><body>
 <a class="skip" href="#main">Skip to the content</a>
 <header class="hero"><div class="hero-in">
@@ -680,5 +685,28 @@ bring-your-own-key tier, more languages, CI integration (analyse on merge, drift
   /* copy buttons confirm */
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.copy,.cp');if(!b)return;
     b.classList.remove('done');void b.offsetWidth;b.classList.add('done');setTimeout(function(){b.classList.remove('done');},900);});
+})();
+/* ambient ribbons: a faint neon backdrop in the dark theme only (decorative, pauses when hidden, nothing for reduced motion) */
+(function(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cv=document.createElement('canvas');cv.className='mribbons';cv.setAttribute('aria-hidden','true');document.body.insertBefore(cv,document.body.firstChild);
+  var ctx=cv.getContext&&cv.getContext('2d');if(!ctx)return;
+  var R=[{h:74,a:.13,f:1.6,s:.2,y:.2,w:.09,al:.3},{h:150,a:.1,f:2.4,s:-.16,y:.34,w:.07,al:.2},{h:96,a:.12,f:1.2,s:.12,y:.14,w:.06,al:.22}];
+  var W=0,H=0,dpr=1,vis=true,mql=window.matchMedia('(prefers-color-scheme: dark)');
+  function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function dark(){var t=document.documentElement.getAttribute('data-theme');return t?t==='dark':mql.matches;}
+  function draw(t){
+    ctx.clearRect(0,0,W,H);if(!dark())return;
+    ctx.globalCompositeOperation='lighter';ctx.lineWidth=1;
+    var sy=Math.min(scrollY,900)*.12;
+    R.forEach(function(r,k){for(var j=0;j<16;j++){var o=j/15*2-1;ctx.beginPath();
+      for(var i=0;i<=56;i++){var u=i/56,x=u*(W+120)-60,tw=.5+.5*Math.sin(u*3+t*.3*r.s*4+k*1.7);
+        var y=H*r.y-sy+H*r.a*Math.sin(u*r.f*3+t*r.s+k)+H*r.a*.5*Math.sin(u*r.f*5.1-t*r.s*1.3+k*2)+o*H*r.w*(.15+tw);
+        if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
+      var e=1-Math.abs(o)*.75;ctx.strokeStyle='hsla('+(r.h+o*14)+',90%,62%,'+Math.min(1,r.al*e*.9)+')';ctx.stroke();}});
+    ctx.globalCompositeOperation='source-over';
+  }
+  size();addEventListener('resize',size);document.addEventListener('visibilitychange',function(){vis=!document.hidden;});
+  var t0=performance.now();(function loop(n){if(vis)draw((n-t0)/1000);requestAnimationFrame(loop);})(t0);
 })();
 </script></body></html>

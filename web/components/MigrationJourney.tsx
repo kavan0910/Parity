@@ -9,7 +9,7 @@ export const TARGETS = [
   "JavaScript → Go",
 ] as const;
 
-const STEPS = [
+export const STEPS = [
   { n: "01", t: "Understand", d: "Read the legacy app. Every claim cites a file and a line.", where: "app" },
   { n: "02", t: "Approve", d: "You sign off the map and decide, per quirk, to keep or fix it.", where: "cli" },
   { n: "03", t: "Migrate", d: "Generate the new app slice by slice, in a sandbox.", where: "cli" },

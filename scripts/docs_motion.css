@@ -42,3 +42,8 @@
 @keyframes mmarch{to{stroke-dashoffset:-18}}
 @keyframes mflash{0%,40%{background:color-mix(in srgb,var(--teal,#0f766e) 22%,transparent)}100%{background:transparent}}
 @keyframes mfade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.mribbons{position:fixed;inset:0;width:100%;height:100vh;z-index:-1;pointer-events:none;opacity:.5;-webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.25) 60%,transparent);mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.25) 60%,transparent)}
+@media print{.mribbons{display:none}}
+html.js-motion{background:var(--bg)}
+html.js-motion body{background:transparent}
+html.js-motion .hero{background-color:transparent}
