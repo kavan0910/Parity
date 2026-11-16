@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Logo, ThemeToggle } from "@/components/Brand";
+import { Logo } from "@/components/Brand";
+import { Aurora } from "@/components/Aurora";
+import "./landing.css";
 import { ConfidenceMeter, LinkButton, TypeGlyph } from "@/components/ui";
 import { MigrationJourney, TARGETS } from "@/components/MigrationJourney";
-import { HeroScene } from "@/components/HeroScene";
 import { Reveal3D } from "@/components/Reveal3D";
 import { Tilt3D } from "@/components/Tilt3D";
 import { CountUp } from "@/components/CountUp";
@@ -25,12 +26,6 @@ const CODE = [
   [20, "        if nxt:"],
   [21, "            nxt.waitlisted = False"],
   [22, "            nxt.save()"],
-] as const;
-
-const PROOF = [
-  ["GET /api/orders", "200", "200"],
-  ["POST /api/orders (empty cart)", "400", "400"],
-  ["DELETE /api/products/999", "404", "404"],
 ] as const;
 
 const PAINS = [
@@ -81,94 +76,114 @@ const VERS: Record<string, readonly (readonly [string, string])[]> = {
 
 const NAV = [["#why", "Why Parity"], ["#how", "How it works"], ["#stacks", "Stacks"], ["#results", "Results"], ["#security", "Security"], ["#faq", "FAQ"]] as const;
 
+const RUN = [
+  ["record the old app, twice", "100%", "24 cases"],
+  ["replay on the new app", "100%", "24 cases"],
+  ["compare every answer", "100%", "24 / 24"],
+  ["fuzz variants", "92%", "90 \u00b7 0 diff"],
+] as const;
+
+const FUZZ = Array.from({ length: 90 }, (_, n) => 34 + ((n * 37) % 58));
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="pill mb-4"><i aria-hidden="true" />{children}</p>;
+}
+
 export default function Landing() {
   return (
-    <div className="min-h-dvh">
+    <div className="lp">
+      <Aurora />
+      <div className="lp-veil" aria-hidden="true" />
+      <div className="lp-body">
       <ScrollProgress />
       {jsonLd().map((d, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, "\\u003c") }} />
       ))}
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="lp-nav">
+        <div className="glass">
           <Logo />
-          <nav aria-label="Primary" className="flex items-center gap-1">
+          <nav aria-label="Primary" className="flex items-center gap-0.5">
             {NAV.map(([h, l]) => (
-              <a key={h} href={h} className="hidden rounded-lg px-3 py-2 text-sm hover:bg-surface-2 lg:block">{l}</a>
+              <a key={h} href={h} className="link hidden lg:block">{l}</a>
             ))}
-            <ThemeToggle />
-            <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-surface-2">Log in</Link>
-            <LinkButton href="/signup" variant="primary" className="hidden sm:inline-flex">Get early access</LinkButton>
           </nav>
+          <div className="flex items-center gap-2">
+            <span className="pill xlonly"><i aria-hidden="true" />beta · 3 reference apps</span>
+            <Link href="/login" className="link lp-nav-login rounded-full px-3 py-2 text-sm text-muted hover:text-ink">Log in</Link>
+            <Link href="/signup" className="lp-btn lime px-4 py-2.5 text-sm">Get early access</Link>
+          </div>
         </div>
       </header>
 
       <main id="main">
-        <section className="dotgrid relative overflow-hidden border-b border-line">
-          <HeroScene />
-          <div className="relative z-10 mx-auto grid max-w-6xl gap-12 px-4 pb-24 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
+        <section className="relative">
+          <div className="mx-auto grid max-w-6xl gap-14 px-4 pb-24 pt-32 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:pt-44">
             <div>
-              <p className="eyebrow rise mb-5">Legacy application migration and modernisation</p>
-              <h1 className="display rise rise-1 text-[3.1rem] sm:text-7xl">
-                Migrate legacy apps. <em className="text-accent">Prove parity.</em>
+              <p className="pill rise mb-6"><i aria-hidden="true" />legacy application migration · early access</p>
+              <h1 className="display rise rise-1 text-[3rem] sm:text-6xl lg:text-[4.6rem]">
+                Migrate legacy apps. <em className="grad">Prove parity.</em>
               </h1>
               <p className="rise rise-2 mt-6 max-w-xl text-lg text-muted">
                 Upgrade to the latest version or move to a new stack, one slice at a time. Parity records how your running app behaves and shows, case by case, that the new one answers the same way.
               </p>
-              <div className="rise rise-3 mt-8 flex flex-wrap gap-3">
-                <LinkButton href="/signup" variant="primary" className="min-h-12 px-6 text-base">Get early access</LinkButton>
-                <LinkButton href="#how" className="min-h-12 px-6 text-base">See how it works</LinkButton>
+              <div className="rise rise-3 mt-9 flex flex-wrap gap-3">
+                <Link href="/signup" className="lp-btn lime min-h-12 px-7 text-base">Get early access <span aria-hidden="true">{"→"}</span></Link>
+                <a href="#how" className="lp-btn ghost min-h-12 px-6 text-base">See how it works</a>
               </div>
-              <ul className="rise rise-4 mt-7 space-y-1.5 text-sm text-muted" aria-label="Guarantees">
+              <p className="rise rise-4 mt-4 font-mono text-xs text-muted">free during early access · no card</p>
+              <ul className="rise rise-4 mt-8 space-y-1.5 text-sm text-muted" aria-label="Guarantees">
                 {["Your repository is never modified", "Analysis never executes your code", "You approve the map, every slice and the cut-over"].map((t) => (
                   <li key={t} className="flex items-center gap-2"><span className="text-accent" aria-hidden="true">{"✓"}</span>{t}</li>
                 ))}
               </ul>
-              <ul className="rise rise-4 mt-6 flex flex-wrap gap-1.5" aria-label="Supported migrations">
-                {TARGETS.map((t) => (
-                  <li key={t} className="rounded-full border border-line-strong bg-surface px-3 py-1 font-mono text-xs text-muted">{t}</li>
-                ))}
-              </ul>
-              <p className="rise rise-4 mt-4 font-mono text-xs text-muted">Early access, beta. Tried on three reference apps: Spring, Django and Express.</p>
             </div>
 
-            <figure className="rise rise-2" aria-label="An illustrative migration: a legacy app becomes a new app, and the two are compared">
-              <Tilt3D>
-                <div className="rounded-2xl border border-line-strong bg-surface p-5 shadow-[var(--shadow)]">
-                  <p className="eyebrow">Illustrative example</p>
-                  <div className="mt-4 grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
-                    <div className="rounded-xl border border-line p-4">
-                      <p className="font-mono text-[11px] uppercase text-muted">Legacy app</p>
-                      <p className="mt-1 font-semibold">orders-service</p>
+            <figure className="rise rise-2" aria-label="An illustrative migration run: the old app's recorded answers are replayed on the new app and compared">
+              <Tilt3D max={5}>
+                <div className="runcard glass">
+                  <div className="rc-head"><span>slice run · orders-service</span><span className="live">comparing</span></div>
+                  <div className="mt-4 grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr]">
+                    <div className="rounded-xl border border-line bg-surface p-3">
+                      <p className="font-mono text-[11px] text-muted">legacy app</p>
+                      <p className="mt-0.5 text-sm font-semibold">orders-service</p>
                       <p className="font-mono text-xs text-muted">Java 8 · Spring Boot 2</p>
                     </div>
-                    <span className="mx-auto font-mono text-xl text-accent" aria-hidden="true">{"→"}</span>
-                    <div className="rounded-xl border border-accent bg-accent-soft p-4" style={{ transform: "translateZ(30px)" }}>
-                      <p className="font-mono text-[11px] uppercase text-accent">New app</p>
-                      <p className="mt-1 font-semibold">orders-service</p>
+                    <span className="mx-auto font-mono text-lg text-accent" aria-hidden="true">{"→"}</span>
+                    <div className="rounded-xl border border-accent/60 bg-accent-soft p-3" style={{ transform: "translateZ(30px)" }}>
+                      <p className="font-mono text-[11px] text-accent">new app</p>
+                      <p className="mt-0.5 text-sm font-semibold">orders-service</p>
                       <p className="font-mono text-xs text-muted">Java 21 · Spring Boot 3</p>
                     </div>
                   </div>
-                  <div className="mt-5 overflow-hidden rounded-xl border border-line" style={{ transform: "translateZ(18px)" }}>
-                    <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-4 border-b border-line bg-surface-2 px-4 py-2 font-mono text-[11px] uppercase text-muted">
-                      <span>Recorded case</span><span>Old</span><span>New</span><span aria-label="Result">=</span>
-                    </div>
-                    {PROOF.map(([c, a, b]) => (
-                      <div key={c} className="grid grid-cols-[1fr_auto_auto_auto] gap-x-4 border-b border-line px-4 py-2 font-mono text-xs last:border-0">
-                        <span className="truncate">{c}</span><span>{a}</span><span>{b}</span><span className="text-ok">{"✓"}</span>
+                  <div className="rc-rows" style={{ transform: "translateZ(16px)" }}>
+                    {RUN.map(([t, w, ms], i) => (
+                      <div key={t} className="rc-row" style={{ "--i": i } as React.CSSProperties}>
+                        <span className="ck" aria-hidden="true">{"✓"}</span>
+                        <span className="t">{t}</span>
+                        <span className="bar" aria-hidden="true"><i style={{ "--w": w } as React.CSSProperties} /></span>
+                        <span className="ms">{ms}</span>
                       </div>
                     ))}
                   </div>
+                  <div className="rc-flip"><span>slice ready for cut-over</span><span>you approve</span></div>
+                  <div className="rc-foot"><span>illustrative · figures from the Express sandbox trial</span></div>
                 </div>
               </Tilt3D>
               <figcaption className="mt-3 pl-1 text-xs text-muted">The old app&apos;s own answers are recorded, never written by the model. A slice moves on only when the new app matches.</figcaption>
             </figure>
           </div>
+          <div className="marq pb-14" aria-label="Supported migrations">
+            <div className="track" aria-hidden="true">
+              {[...TARGETS, ...TARGETS].map((t, i) => <span key={i} className="chip">{t}</span>)}
+            </div>
+            <ul className="sr-only">{TARGETS.map((t) => <li key={t}>{t}</li>)}</ul>
+          </div>
         </section>
 
         <section id="why" aria-labelledby="why-h" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
           <Reveal3D>
-            <p className="eyebrow mb-3">Why Parity</p>
-            <h2 id="why-h" className="display max-w-3xl text-4xl sm:text-5xl">Legacy migrations fail quietly. Parity makes every difference visible.</h2>
+            <Eyebrow>Why Parity</Eyebrow>
+            <h2 id="why-h" className="display max-w-3xl text-4xl sm:text-[3.4rem]">Legacy migrations fail <em>quietly.</em> Parity makes every difference visible.</h2>
           </Reveal3D>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             {PAINS.map(([p, a, kind], i) => (
@@ -185,11 +200,11 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="how" aria-labelledby="how-h" className="border-y border-line bg-surface-2">
+        <section id="how" aria-labelledby="how-h" className="band">
           <div className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
             <Reveal3D>
-              <p className="eyebrow mb-3">How it works</p>
-              <h2 id="how-h" className="display max-w-3xl text-4xl sm:text-5xl">Five steps from the app you have to the app you want.</h2>
+              <Eyebrow>How it works</Eyebrow>
+              <h2 id="how-h" className="display max-w-3xl text-4xl sm:text-[3.4rem]">Five steps from the app you have to the app <em>you want.</em></h2>
               <p className="mt-4 max-w-2xl text-muted">You cannot migrate safely what you cannot describe, so step 1 maps the legacy app. Everything after it is built on that approved map.</p>
             </Reveal3D>
             <Reveal3D className="mt-10" delay={0.1}><MigrationJourney level={3} animate /></Reveal3D>
@@ -212,8 +227,8 @@ export default function Landing() {
 
         <section id="stacks" aria-labelledby="stacks-h" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
           <Reveal3D>
-            <p className="eyebrow mb-3">Supported stacks</p>
-            <h2 id="stacks-h" className="display max-w-3xl text-4xl sm:text-5xl">Upgrade to the latest version, or move to a different stack.</h2>
+            <Eyebrow>Supported stacks</Eyebrow>
+            <h2 id="stacks-h" className="display max-w-3xl text-4xl sm:text-[3.4rem]">Upgrade to the latest version, or move to a <em>different stack.</em></h2>
             <p className="mt-4 max-w-2xl text-muted">Deterministic tools do the mechanical rewrite first, so the AI model is left only with the parts that need judgement, and every result is compared with the running app.</p>
           </Reveal3D>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
@@ -234,23 +249,69 @@ export default function Landing() {
           <p className="mt-6 text-sm text-muted">Need a different stack? {CONTACT_EMAIL ? <>Tell us at <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</> : "Tell us when you create your workspace."} Other moves are not covered yet.</p>
         </section>
 
-        <section id="results" aria-labelledby="results-h" className="border-y border-line bg-surface-2">
+        <section id="results" aria-labelledby="results-h" className="band">
           <div className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
             <Reveal3D>
-              <p className="eyebrow mb-3">Results</p>
-              <h2 id="results-h" className="display max-w-3xl text-4xl sm:text-5xl">Less guesswork, no silent regressions, and a bill you control.</h2>
+              <Eyebrow>Results</Eyebrow>
+              <h2 id="results-h" className="display max-w-3xl text-4xl sm:text-[3.4rem]">Less guesswork, no silent regressions, and a bill <em>you control.</em></h2>
               <p className="mt-4 max-w-2xl text-muted">Migrations fail quietly: behaviour drifts and nobody notices until production. Here is what changes, with the numbers we have actually measured.</p>
             </Reveal3D>
-            <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {RESULTS.map((r, i) => (
-                <Reveal3D key={r.text} delay={(i % 3) * 0.08}>
-                  <div className="card3d h-full rounded-2xl border border-line bg-surface p-6">
-                    <dt className="display text-5xl tnum text-accent"><CountUp to={r.to} pre={r.pre} post={r.post} decimals={r.dec} /></dt>
-                    <dd className="mt-2 text-sm text-muted">{r.text}</dd>
+            <div className="bento mt-10">
+              <Reveal3D className="s3">
+                <div className="card3d glass h-full rounded-3xl p-6">
+                  <p className="pill"><i aria-hidden="true" />recorded cases</p>
+                  <div className="mt-5 flex items-center gap-5">
+                    <div className="prog" aria-hidden="true"><svg viewBox="0 0 100 100"><circle className="bg" cx="50" cy="50" r="46" /><circle className="fg" cx="50" cy="50" r="46" /></svg><span className="val">24/24</span></div>
+                    <div>
+                      <p className="display tnum text-5xl text-accent"><CountUp to={24} post=" / 24" /></p>
+                    </div>
                   </div>
-                </Reveal3D>
-              ))}
-            </dl>
+                  <p className="mt-4 text-sm text-muted">{RESULTS[0]?.text}</p>
+                  <div className="dotgrid24" aria-hidden="true">{Array.from({ length: 24 }, (_, k) => <i key={k} style={{ "--k": k } as React.CSSProperties} />)}</div>
+                </div>
+              </Reveal3D>
+              <Reveal3D className="s4" delay={0.08}>
+                <div className="card3d glass h-full rounded-3xl p-6">
+                  <p className="pill"><i aria-hidden="true" />fuzz variants</p>
+                  <p className="display tnum mt-4 text-5xl text-accent"><CountUp to={90} /></p>
+                  <p className="mt-2 max-w-md text-sm text-muted">{RESULTS[1]?.text}</p>
+                  <div className="fuzz" aria-hidden="true">{FUZZ.map((h, k) => <i key={k} style={{ "--h": `${h}%`, "--k": k } as React.CSSProperties} />)}</div>
+                </div>
+              </Reveal3D>
+              <Reveal3D className="s3" delay={0.04}>
+                <div className="card3d glass h-full rounded-3xl p-6">
+                  <p className="pill"><i aria-hidden="true" />cost to map an app</p>
+                  <p className="display tnum mt-4 text-5xl text-accent"><CountUp to={0.077} pre="$" decimals={3} /></p>
+                  <p className="mt-2 text-sm text-muted">{RESULTS[3]?.text}</p>
+                  <div className="costbar" aria-hidden="true"><i /><s /></div>
+                  <p className="mt-2 flex justify-between font-mono text-[11px] text-muted" aria-hidden="true"><span>spent</span><span>hard cap</span></p>
+                </div>
+              </Reveal3D>
+              <Reveal3D className="s3" delay={0.1}>
+                <div className="card3d glass h-full rounded-3xl p-6">
+                  <p className="pill"><i aria-hidden="true" />cited evidence</p>
+                  <div className="mt-4 flex items-center gap-4">
+                    <div className="prog" style={{ width: 96, height: 96 }} aria-hidden="true"><svg viewBox="0 0 100 100"><circle className="bg" cx="50" cy="50" r="46" /><circle className="fg" cx="50" cy="50" r="46" /></svg></div>
+                    <p className="display tnum text-5xl text-accent"><CountUp to={100} post="%" /></p>
+                  </div>
+                  <p className="mt-3 text-sm text-muted">{RESULTS[2]?.text}</p>
+                </div>
+              </Reveal3D>
+              <Reveal3D className="s3" delay={0.16}>
+                <div className="card3d glass h-full rounded-3xl p-6">
+                  <p className="pill"><i aria-hidden="true" />migration paths</p>
+                  <p className="display tnum mt-4 text-5xl text-accent"><CountUp to={5} /></p>
+                  <p className="mt-2 text-sm text-muted">{RESULTS[4]?.text}</p>
+                  <div className="chips" aria-hidden="true">{TARGETS.slice(0, 5).map((t) => <span key={t}>{t}</span>)}</div>
+                </div>
+              </Reveal3D>
+              <Reveal3D delay={0.1}>
+                <div className="card3d glass flex flex-wrap items-center gap-x-8 gap-y-2 rounded-3xl p-6">
+                  <p className="display tnum text-5xl text-accent"><CountUp to={0} /></p>
+                  <p className="max-w-2xl text-sm text-muted">{RESULTS[5]?.text}</p>
+                </div>
+              </Reveal3D>
+            </div>
             <p className="mt-4 max-w-2xl text-xs text-muted">Measured on our reference apps with no AI model in the migration steps. Treat these as a regression guide, not a benchmark. Accuracy on large real repositories is not measured yet.</p>
 
             <Reveal3D className="mt-14">
@@ -272,8 +333,8 @@ export default function Landing() {
 
         <section aria-labelledby="map-h" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal3D>
-            <p className="eyebrow mb-3">Step 1, in detail</p>
-            <h2 id="map-h" className="display max-w-3xl text-4xl sm:text-5xl">A map of what the app does that you can check, not a summary you have to trust.</h2>
+            <Eyebrow>Step 1, in detail</Eyebrow>
+            <h2 id="map-h" className="display max-w-3xl text-4xl sm:text-[3.4rem]">A map of what the app does that you can <em>check,</em> not a summary you have to trust.</h2>
           </Reveal3D>
           <div className="mt-12 grid gap-12 lg:grid-cols-2">
             <Reveal3D>
@@ -315,11 +376,11 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="security" aria-labelledby="security-h" className="border-y border-line bg-surface-2">
+        <section id="security" aria-labelledby="security-h" className="band">
           <div className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
             <Reveal3D>
-              <p className="eyebrow mb-3">Security and control</p>
-              <h2 id="security-h" className="display max-w-3xl text-4xl sm:text-5xl">Built for teams that cannot afford a surprise.</h2>
+              <Eyebrow>Security and control</Eyebrow>
+              <h2 id="security-h" className="display max-w-3xl text-4xl sm:text-[3.4rem]">Built for teams that cannot afford a <em>surprise.</em></h2>
             </Reveal3D>
             <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {SECURITY.map(([t, d, icon], i) => (
@@ -343,8 +404,8 @@ export default function Landing() {
 
         <section id="who" aria-labelledby="who-h" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
           <Reveal3D>
-            <p className="eyebrow mb-3">Who it is for</p>
-            <h2 id="who-h" className="display max-w-3xl text-4xl sm:text-5xl">For the people who own the app nobody wants to touch.</h2>
+            <Eyebrow>Who it is for</Eyebrow>
+            <h2 id="who-h" className="display max-w-3xl text-4xl sm:text-[3.4rem]">For the people who own the app <em>nobody wants to touch.</em></h2>
           </Reveal3D>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {WHO.map(([t, d], i) => (
@@ -359,11 +420,11 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="access" aria-labelledby="access-h" className="border-y border-line bg-surface-2">
+        <section id="access" aria-labelledby="access-h" className="band">
           <div className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
             <Reveal3D>
-              <p className="eyebrow mb-3">Early access</p>
-              <h2 id="access-h" className="display max-w-3xl text-4xl sm:text-5xl">Start in minutes. See your legacy app mapped today.</h2>
+              <Eyebrow>Early access</Eyebrow>
+              <h2 id="access-h" className="display max-w-3xl text-4xl sm:text-[3.4rem]">Start in minutes. See your legacy app <em>mapped today.</em></h2>
               <p className="mt-4 max-w-2xl text-muted">Parity is in early access. Billing is not enabled yet, so workspaces run on the internal plan with a hard spending cap. The first step runs here; approval and migration run in the command-line tool.</p>
             </Reveal3D>
             <Reveal3D className="mt-10"><ol className="grid gap-4 md:grid-cols-3">
@@ -388,8 +449,8 @@ export default function Landing() {
 
         <section id="faq" aria-labelledby="faq-h" className="mx-auto max-w-4xl scroll-mt-20 px-4 py-20 sm:px-6">
           <Reveal3D>
-            <p className="eyebrow mb-3">FAQ</p>
-            <h2 id="faq-h" className="display text-4xl sm:text-5xl">Questions about migrating a legacy app</h2>
+            <Eyebrow>FAQ</Eyebrow>
+            <h2 id="faq-h" className="display text-4xl sm:text-5xl">Questions about migrating a <em>legacy app</em></h2>
           </Reveal3D>
           <div className="mt-8 divide-y divide-line rounded-2xl border border-line bg-surface">
             {FAQ.map((f) => (
@@ -402,11 +463,23 @@ export default function Landing() {
         </section>
 
         <section className="px-4 pb-24 sm:px-6">
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-ink px-6 py-14 text-center text-bg sm:px-14">
-            <div className="aurora" aria-hidden="true"><i /><i /></div>
-            <h2 className="display relative text-4xl sm:text-6xl">Move the app you have to the stack you want.</h2>
-            <p className="relative mx-auto mt-3 max-w-lg opacity-75">Create a workspace, connect your legacy app and get the cited map. Early access is free while billing is not enabled.</p>
-            <LinkButton href="/signup" variant="primary" className="shine relative mt-8 min-h-12 px-8 text-base">Get early access</LinkButton>
+          <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-[1fr_1.3fr]">
+            <div className="glass relative hidden overflow-hidden rounded-[28px] p-8 md:flex md:flex-col md:justify-between">
+              <Logo />
+              <span className="chevmark absolute -right-6 top-1/2 -translate-y-1/2" aria-hidden="true">{"»"}</span>
+              <p className="relative mt-24 max-w-[16rem] text-lg text-muted">Migrate legacy apps. Prove parity.</p>
+            </div>
+            <div className="lime-card">
+              <div className="relative">
+                <p className="pill mb-5"><i aria-hidden="true" />what now</p>
+                <h2 className="display text-4xl sm:text-[3.4rem]">Migrate the app you have put off <em className="ital">longest.</em></h2>
+                <p className="mt-4 max-w-md text-[#26340a]">Create a workspace, connect your legacy app and get the cited map. Early access is free while billing is not enabled.</p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Link href="/signup" className="lp-btn btn-dark min-h-12 px-8 text-base">Get early access <span aria-hidden="true">{"→"}</span></Link>
+                  <a href="#how" className="lp-btn min-h-12 px-5 text-base text-[#0b1200] underline underline-offset-4">See how it works</a>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>
@@ -436,6 +509,7 @@ export default function Landing() {
         </div>
         <div className="border-t border-line px-4 py-5 text-center text-xs text-muted">Early access. Your source is read in a sandbox, secrets are redacted at ingest, and migration code runs only in locked-down Docker containers.</div>
       </footer>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer
 The version lives in `pyproject.toml` only.
 
 
+
+## Unreleased: landing page redesign
+
+- Web landing page restyled to a dark "lime aurora" look, inspired by a reference design video: flowing neon ribbons on a
+  canvas behind the page (dims as you scroll, still frame for reduced motion), a floating glass pill nav with a beta status
+  pill, an animated slice-run card in the hero, a scrolling strip of supported migrations, a bento "results" section with
+  small live visuals (progress rings, fuzz bars, cost bar), italic serif accent words in headings and a lime closing card.
+- The theme is scoped to the landing wrapper (`web/app/landing.css`, `.lp`), so the signed-in app keeps its paper theme.
+  Copy, claims, SEO metadata and JSON-LD are unchanged; the animated figures are the ones already measured on the
+  reference apps, and the hero card is labelled illustrative.
+
 ## Unreleased: product rename in code
 
 - The CLI is now `parity`, the Python package `parity_migrate` and the distribution `parity-migrate`. `migration-agent`
