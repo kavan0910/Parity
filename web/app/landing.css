@@ -269,3 +269,7 @@ html:has(.lp), body:has(.lp) { background: #050605; }
   .pn-stat div { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .pn-checks p, .pn-stat div { opacity: 1; } }
+
+.lp h1.display { text-wrap: balance; }
+.lp .display em.grad { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent); }
+.lp .display em.grad .w { background: linear-gradient(100deg, #f3f6ec 0%, var(--accent) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-right: .04em; }

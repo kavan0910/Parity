@@ -125,8 +125,14 @@ export default function Landing() {
             <div>
               <p className="pill rise mb-6"><i aria-hidden="true" />legacy application migration · early access</p>
               <h1 className="display rise rise-1 text-[3rem] sm:text-6xl lg:text-[4.6rem]">
-                {["Migrate", "legacy", "apps."].map((w, i) => <span key={w} className="w" style={{ "--i": i } as React.CSSProperties}>{w}{" "}</span>)}
-                <em className="grad">{["Prove", "parity."].map((w, i) => <span key={w} className="w" style={{ "--i": i + 3 } as React.CSSProperties}>{w}{i === 0 ? " " : ""}</span>)}</em>
+                {["Migrate", "legacy", "apps."].map((w, i) => (
+                  <span key={w}><span className="w" style={{ "--i": i } as React.CSSProperties}>{w}</span>{" "}</span>
+                ))}
+                <em className="grad">
+                  {["Prove", "parity."].map((w, i) => (
+                    <span key={w}><span className="w" style={{ "--i": i + 3 } as React.CSSProperties}>{w}</span>{i === 0 ? " " : ""}</span>
+                  ))}
+                </em>
               </h1>
               <p className="rise rise-2 mt-6 max-w-xl text-lg text-muted">
                 Upgrade to the latest version or move to a new stack, one slice at a time. Parity records how your running app behaves and shows, case by case, that the new one answers the same way.
