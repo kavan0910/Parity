@@ -304,3 +304,36 @@ html:has(.lp), body:has(.lp) { background: #050605; }
 @keyframes arcdraw { from { stroke-dasharray: 0 400; } }
 @keyframes scanspin { to { transform: rotate(360deg); } }
 @keyframes glowbreath { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* audience icons */
+.pi { position: relative; display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 20px; border-radius: 20px;
+  background: linear-gradient(160deg, rgba(194,245,66,.18), rgba(194,245,66,.03) 70%); border: 1px solid rgba(194,245,66,.32);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 14px 34px -14px rgba(194,245,66,.55); }
+.pi::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; background: radial-gradient(60% 60% at 30% 0%, rgba(255,255,255,.18), transparent 70%); }
+.pi svg { width: 46px; height: 46px; overflow: visible; stroke: var(--accent); stroke-width: 2.4; }
+.pi .pl { fill: rgba(194,245,66,.05); stroke: rgba(194,245,66,.55); }
+.pi .pl.top { fill: rgba(194,245,66,.2); stroke: var(--accent); filter: drop-shadow(0 0 6px rgba(194,245,66,.6)); }
+.pi .up { stroke: #fff; stroke-width: 2.2; }
+.pi .back { stroke: rgba(194,245,66,.35); }
+.pi .front { fill: rgba(5,8,0,.55); }
+.pi .ln { stroke: rgba(255,255,255,.7); stroke-width: 2; }
+.pi .badge { fill: var(--accent); stroke: none; filter: drop-shadow(0 0 6px rgba(194,245,66,.7)); }
+.pi .chk { stroke: #0b1200; stroke-width: 2.6; }
+.pi .ed { stroke: rgba(194,245,66,.45); stroke-width: 1.8; }
+.pi .nd { fill: var(--accent); stroke: none; }
+.pi .lens { fill: rgba(194,245,66,.1); stroke: #fff; stroke-width: 2.2; }
+.pi .lens circle { fill: rgba(194,245,66,.12); }
+@media (prefers-reduced-motion: no-preference) {
+  .in .pi .pl { animation: plfloat 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * .25s); }
+  .in .pi .up { animation: uparrow 2.2s ease-in-out infinite; }
+  .in .pi .ln { stroke-dasharray: 20; animation: lndraw 4s ease infinite; animation-delay: calc(var(--i) * .35s); }
+  .in .pi .badge, .in .pi .chk { transform-box: fill-box; transform-origin: center; animation: badgepop 4s ease infinite 1.2s; }
+  .in .pi .lens { animation: lenstour 7s ease-in-out infinite; }
+  .in .pi .nd { transform-box: fill-box; transform-origin: center; animation: ndpulse 7s ease-in-out infinite; animation-delay: calc(var(--i) * 1.2s); }
+}
+@keyframes plfloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+@keyframes uparrow { 0%, 100% { translate: 0 2px; opacity: .5; } 50% { translate: 0 -1px; opacity: 1; } }
+@keyframes lndraw { 0% { stroke-dashoffset: 20; } 25%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 20; } }
+@keyframes badgepop { 0%, 8% { transform: scale(0); } 22%, 88% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes lenstour { 0%, 8% { translate: -16px 22px; } 30%, 38% { translate: 0 0; } 62%, 70% { translate: 20px 16px; } 92%, 100% { translate: -16px 22px; } }
+@keyframes ndpulse { 0%, 100% { transform: scale(1); } 6% { transform: scale(1.6); } 14% { transform: scale(1); } }

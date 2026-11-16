@@ -9,6 +9,7 @@ import { ScrollStory } from "@/components/ScrollStory";
 import { StoryPanel } from "@/components/StoryPanels";
 import { Spotlight } from "@/components/Spotlight";
 import { ArcRing, SegmentRing } from "@/components/BentoArt";
+import { PersonaIcon } from "@/components/PersonaArt";
 import { Reveal3D } from "@/components/Reveal3D";
 import { Tilt3D } from "@/components/Tilt3D";
 import { CountUp } from "@/components/CountUp";
@@ -420,7 +421,7 @@ export default function Landing() {
             {WHO.map(([t, d], i) => (
               <Reveal3D key={t} delay={i * 0.08}>
                 <article className="card3d h-full rounded-2xl border border-line bg-surface p-6">
-                  <span className="orb" aria-hidden="true" />
+                  <PersonaIcon kind={(["stack", "report", "map"] as const)[i] ?? "stack"} />
                   <h3 className="display text-2xl">{t}</h3>
                   <p className="mt-2 text-sm text-muted">{d}</p>
                 </article>
