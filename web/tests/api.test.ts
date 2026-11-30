@@ -1,4 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// lib/api reads its mode once, at import. Pin real mode and the default URL before that import runs, so these tests
+// check the fetch client even when the environment sets NEXT_PUBLIC_API_MOCK=1 (as the CI web job does for the build).
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_API_MOCK = "0";
+  process.env.NEXT_PUBLIC_API_URL = "http://localhost:8000";
+});
+
 import { ApiError, api, normaliseGraphPage, parseErrorBody } from "@/lib/api";
 import { tokenStore } from "@/lib/token";
 import { SseParser } from "@/lib/sse";

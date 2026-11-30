@@ -85,7 +85,7 @@ export function RunLauncher({ projectId, disabled, hasGraph, onStarted }: { proj
               <p><span className="display text-4xl tnum">{usd(est.data.usd)}</span> <span className="text-sm text-muted">estimated</span></p>
               <p className="text-sm"><span className="font-mono tnum">{num(est.data.chunks)}</span> <span className="text-muted">chunks to read</span></p>
             </div>
-            <p className={cx("mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium", est.data.allowed ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger")}>
+            <p className={cx("mt-3 inline-flex items-center gap-2 text-sm font-medium", est.data.allowed ? "text-ok" : "text-danger")}>
               <span aria-hidden="true">{est.data.allowed ? "✓" : "✕"}</span>{est.data.allowed ? "Allowed on your plan" : "Not allowed"}
             </p>
             {est.data.reason && <p className="mt-2 text-sm">{est.data.reason}</p>}

@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@/lib/hooks";
 import { num, relTime, usd } from "@/lib/format";
-import { Card, EmptyState, ErrorState, LinkButton, LoadingBlock, PageHeader, StatusPill } from "@/components/ui";
+import { EmptyState, ErrorState, LinkButton, LoadingBlock, PageHeader, StatusPill } from "@/components/ui";
 import { MigrationJourney } from "@/components/MigrationJourney";
 
 export default function Dashboard() {
@@ -22,7 +22,7 @@ export default function Dashboard() {
       <PageHeader eyebrow={workspace?.name ?? "Workspace"} title="Your migrations" actions={canCreate && <LinkButton href="/projects/new" variant="primary">Migrate an app</LinkButton>}>
         Each project is one legacy app you want to move to a newer version or a different stack. This app runs step 1, understanding the legacy app; approval and the migration itself run in the command-line tool.
       </PageHeader>
-      <MigrationJourney compact className="rise rise-1 mb-8" />
+      <MigrationJourney compact className="mb-10" />
 
       {projects.loading && !projects.data ? <LoadingBlock label="Loading projects" rows={4} /> : projects.error ? (
         <ErrorState error={projects.error} onRetry={projects.reload} title="Could not load projects" />
@@ -32,35 +32,34 @@ export default function Dashboard() {
         </EmptyState>
       ) : (
         <>
-          <dl className="rise rise-1 mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
+          <dl className="mb-10 grid grid-cols-2 border-y border-line sm:grid-cols-4">
             {[
               ["Legacy apps", num(items.length)],
               ["Open findings", num(open)],
               ["Spend, last 30 days", ent.data ? usd(ent.data.consumption.monthly_usd ?? 0) : "…"],
               ["Plan", ent.data?.plan ?? "…"],
             ].map(([k, v]) => (
-              <div key={k} className="bg-surface px-5 py-4"><dt className="eyebrow">{k}</dt><dd className="display mt-1 text-3xl tnum capitalize">{v}</dd></div>
+              <div key={k} className="py-5 pr-4"><dt className="eyebrow">{k}</dt><dd className="display mt-1 text-3xl tnum capitalize">{v}</dd></div>
             ))}
           </dl>
-          <ul className="grid gap-4 md:grid-cols-2" aria-label="Projects">
-            {items.map((p, i) => (
-              <li key={p.id} className={`rise rise-${Math.min(i + 1, 4)}`}>
-                <Card className="group relative h-full p-5 transition-colors hover:border-accent">
-                  <div className="flex items-start justify-between gap-3">
-                    <h2 className="min-w-0 break-words text-lg font-semibold leading-snug">
-                      <Link href={`/projects/${p.id}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-xl">{p.name}</Link>
-                    </h2>
-                    <StatusPill status={p.last_run_status} />
-                  </div>
-                  <p className="mt-1 truncate font-mono text-xs text-muted" title={p.source_ref ?? undefined}>
+          <div role="presentation" className="hidden grid-cols-[minmax(0,1fr)_150px_90px_120px_120px] gap-4 border-b border-line-strong pb-2 text-sm text-muted md:grid">
+            <span>Project</span><span>Status</span><span className="text-right">Nodes</span><span className="text-right">Open findings</span><span className="text-right">Updated</span>
+          </div>
+          <ul aria-label="Projects" className="divide-y divide-line">
+            {items.map((p) => (
+              <li key={p.id} className="group relative grid gap-x-4 gap-y-1 py-4 transition-colors hover:bg-surface-2/60 md:grid-cols-[minmax(0,1fr)_150px_90px_120px_120px] md:items-center md:px-0">
+                <div className="min-w-0">
+                  <h2 className="break-words text-base font-medium leading-snug">
+                    <Link href={`/projects/${p.id}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-lg">{p.name}</Link>
+                  </h2>
+                  <p className="mt-0.5 truncate font-mono text-xs text-muted" title={p.source_ref ?? undefined}>
                     {p.source_kind === "none" ? "No source connected" : `${p.source_kind === "git" ? "git" : "upload"} · ${p.source_ref}`}
                   </p>
-                  <dl className="mt-5 flex gap-8 text-sm">
-                    <div><dt className="eyebrow">Nodes</dt><dd className="tnum font-medium">{num(p.node_count)}</dd></div>
-                    <div><dt className="eyebrow">Open findings</dt><dd className={`tnum font-medium ${p.open_findings ? "text-danger" : ""}`}>{num(p.open_findings)}</dd></div>
-                    <div><dt className="eyebrow">Updated</dt><dd className="font-medium">{relTime(p.updated_at ?? p.created_at)}</dd></div>
-                  </dl>
-                </Card>
+                </div>
+                <div><StatusPill status={p.last_run_status} /></div>
+                <p className="tnum text-sm md:text-right"><span className="text-muted md:hidden">Nodes </span>{num(p.node_count)}</p>
+                <p className={`tnum text-sm md:text-right ${p.open_findings ? "text-danger" : ""}`}><span className="text-muted md:hidden">Open findings </span>{num(p.open_findings)}</p>
+                <p className="text-sm text-muted md:text-right">{relTime(p.updated_at ?? p.created_at)}</p>
               </li>
             ))}
           </ul>

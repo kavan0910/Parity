@@ -9,7 +9,7 @@ export const TARGETS = [
   "JavaScript → Go",
 ] as const;
 
-const STEPS = [
+export const STEPS = [
   { n: "01", t: "Understand", d: "Read the legacy app. Every claim cites a file and a line.", where: "app" },
   { n: "02", t: "Approve", d: "You sign off the map and decide, per quirk, to keep or fix it.", where: "cli" },
   { n: "03", t: "Migrate", d: "Generate the new app slice by slice, in a sandbox.", where: "cli" },
@@ -17,35 +17,20 @@ const STEPS = [
   { n: "05", t: "Cut over", d: "Move traffic slice by slice, with a plan you approve.", where: "cli" },
 ] as const;
 
-export function MigrationJourney({ done = 0, compact = false, className, level = 2, animate = false }: { done?: number; compact?: boolean; className?: string; level?: 2 | 3; animate?: boolean }) {
-  const H = (level === 2 ? "h2" : "h3") as "h2" | "h3";
+/** Five steps in a row, joined by a hairline. Only the status is stated; the goal sentence lives in the page copy. */
+export function MigrationJourney({ done = 0, compact = false, className, level = 2 }: { done?: number; compact?: boolean; className?: string; level?: 2 | 3 }) {
   const S = (level === 2 ? "h3" : "h4") as "h3" | "h4";
   return (
-    <section aria-label="The migration journey" className={cx("rounded-2xl border border-line-strong bg-surface p-5 sm:p-6", className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="eyebrow">The goal</p>
-          <H className="display mt-1 text-2xl sm:text-3xl">Legacy app in, migrated app out, with proof.</H>
-        </div>
-        <ul className="flex flex-wrap gap-1.5" aria-label="Supported migrations">
-          {TARGETS.map((t) => (
-            <li key={t} className="rounded-full border border-line-strong px-2.5 py-1 font-mono text-[11px] text-muted">{t}</li>
-          ))}
-        </ul>
-      </div>
-      {animate && <div className="jrail" aria-hidden="true"><span className="jfill" /><span className="jdot" /></div>}
-      <ol className={cx(animate ? "mt-2" : "mt-5", "grid gap-px overflow-hidden rounded-xl border border-line bg-line", compact ? "sm:grid-cols-5" : "md:grid-cols-5")}>
+    <section aria-label="The migration journey" className={cx(className)}>
+      <ol className="-mx-4 flex gap-6 overflow-x-auto border-t border-line-strong px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-0 sm:overflow-visible sm:px-0">
         {STEPS.map((s, i) => {
           const isDone = i < done;
+          const status = isDone ? "Done" : s.where === "app" ? "In this app" : "CLI beta";
           return (
-            <li key={s.n} className={cx("bg-surface p-4", animate && "jstep")} style={animate ? ({ "--i": i } as React.CSSProperties) : undefined}>
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs text-accent">{s.n}</span>
-                <span className={cx("rounded-full px-2 py-0.5 font-mono text-[10px] uppercase", isDone ? "bg-ok-soft text-ok" : s.where === "app" ? "bg-accent-soft text-accent" : "border border-line-strong text-muted")}>
-                  {isDone ? "done" : s.where === "app" ? "in this app" : "CLI beta"}
-                </span>
-              </div>
-              <S className="mt-3 font-semibold">{s.t}</S>
+            <li key={s.n} className="relative min-w-[8rem] shrink-0 py-4 sm:min-w-0 sm:pr-4">
+              <span className={cx("absolute inset-x-0 -top-px h-px", isDone || s.where === "app" ? "bg-accent" : "bg-transparent")} aria-hidden="true" />
+              <div className="flex items-baseline gap-2 text-sm text-muted"><span className="tnum">{s.n}</span><span className={cx(isDone ? "text-ok" : s.where === "app" ? "text-accent" : "")}>{status}</span></div>
+              <S className="mt-1.5 text-lg font-medium">{s.t}</S>
               {!compact && <p className="mt-1 text-sm text-muted">{s.d}</p>}
             </li>
           );
