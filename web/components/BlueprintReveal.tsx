@@ -96,7 +96,7 @@ function Sheet({ v }: { v: "old" | "new" }) {
 
 type Api = { setFull: (on: boolean) => void };
 
-export function BlueprintReveal({ children }: { children: ReactNode }) {
+export function BlueprintReveal({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -314,7 +314,7 @@ export function BlueprintReveal({ children }: { children: ReactNode }) {
       layout();
       api.current = { setFull: (on) => { fullTarget = on ? 1 : 0; kick(); } };
       kick();
-      const introT = window.setTimeout(() => { if (!touched) { intro = 0; kick(); } }, 650);
+      const introT = window.setTimeout(() => { if (!touched) { intro = 0; kick(); } }, 1500);
 
       function teardown() {
         cancelAnimationFrame(raf); clearTimeout(rt); clearTimeout(introT);
@@ -345,6 +345,7 @@ export function BlueprintReveal({ children }: { children: ReactNode }) {
         </clipPath>
       </svg>
       <div className="bp-content">{children}</div>
+      {footer && <div className="bp-foot">{footer}</div>}
       <div ref={stage} className="bp-stage">
         <div ref={oldL} className="bp-layer bp-old" aria-hidden="true"><div className="bp-pos"><Sheet v="old" /></div></div>
         <div ref={newL} className="bp-layer bp-new" aria-hidden="true"><div className="bp-pos"><div className="bp-clip"><Sheet v="new" /></div></div></div>

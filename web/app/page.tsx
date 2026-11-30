@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Brand";
 import "./landing.css";
 import { ConfidenceMeter, TypeGlyph } from "@/components/ui";
-import { STEPS, TARGETS } from "@/components/MigrationJourney";
+import { STEPS } from "@/components/MigrationJourney";
 import { ScrollStory } from "@/components/ScrollStory";
 import { StoryPanel } from "@/components/StoryPanels";
 import { BlueprintReveal } from "@/components/BlueprintReveal";
@@ -63,6 +63,13 @@ const VERS: Record<string, readonly (readonly [string, string])[]> = {
 
 const NAV = [["#why", "Why Parity"], ["#how", "How it works"], ["#stacks", "Stacks"], ["#results", "Results"], ["#security", "Security"], ["#faq", "FAQ"]] as const;
 
+// Hero proof strip: real figures from the reference runs (detailed in Results)
+const HERO_STATS = [
+  ["24 / 24", "recorded cases matched after migration"],
+  ["$0.077", "to map a 4,297-line Spring app"],
+  ["0", "changes made to your repository"],
+] as const;
+
 const ACCESS = [
   ["Create a workspace", "Sign up and connect your legacy app: a public git URL or an archive."],
   ["Get the map", "See the estimated cost first, then read the cited map and review the findings."],
@@ -71,6 +78,7 @@ const ACCESS = [
 
 const CASES = Array.from({ length: 24 }, (_, k) => k);
 const VARIANTS = Array.from({ length: 90 }, (_, k) => k);
+const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 
 export default function Landing() {
   return (
@@ -95,19 +103,28 @@ export default function Landing() {
 
       <main id="main">
         {/* Hero: blueprint reveal. The legacy code is the drawing; the pointer uncovers the migrated code, same place, same answers. */}
-        <BlueprintReveal>
-          <h1 id="hero-h" className="display hero-h rise">Migrate legacy apps. Prove parity.</h1>
-          <p className="rise rise-1 bp-sub mt-6 text-lg leading-7">
+        <BlueprintReveal
+          footer={
+            <dl className="bp-stats" aria-label="Measured on our reference apps">
+              {HERO_STATS.map(([v, k], i) => (
+                <div key={k} className="bp-in" style={css({ "--d": `${1.1 + i * 0.14}s` })}><dt>{k}</dt><dd>{v}</dd></div>
+              ))}
+            </dl>
+          }
+        >
+          <h1 id="hero-h" className="display hero-h">
+            <span className="hl"><span style={css({ "--d": ".2s" })}>Migrate</span></span>
+            <span className="hl"><span style={css({ "--d": ".34s" })}>legacy apps.</span></span>
+            <span className="hl"><span style={css({ "--d": ".48s" })}>Prove parity.</span></span>
+          </h1>
+          <p className="bp-in bp-sub mt-6 text-lg leading-7" style={css({ "--d": ".7s" })}>
             Upgrade to the latest version or move to a new stack, one slice at a time. Parity records how your running app behaves and shows, case by case, that the new one answers the same way.
           </p>
-          <div className="rise rise-2 mt-8 flex flex-wrap items-center gap-3">
+          <div className="bp-in mt-8 flex flex-wrap items-center gap-3" style={css({ "--d": ".84s" })}>
             <Link href="/signup" className="lp-btn primary min-h-12 px-6 text-base">Get early access</Link>
             <a href="#how" className="lp-btn ghost min-h-12 px-6 text-base">See how it works</a>
           </div>
-          <p className="rise rise-2 bp-sub mt-4 text-sm">Free during early access. No card needed.</p>
-          <ul className="paths bp-paths rise rise-3" aria-label="Supported migrations">
-            {TARGETS.map((t) => <li key={t}>{t}</li>)}
-          </ul>
+          <p className="bp-in bp-sub mt-4 text-sm" style={css({ "--d": ".96s" })}>Free during early access. No card needed.</p>
         </BlueprintReveal>
 
         {/* Why: the comparison is the argument */}
