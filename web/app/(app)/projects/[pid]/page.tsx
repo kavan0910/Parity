@@ -24,7 +24,7 @@ export default function Overview() {
   return (
     <>
     <MigrationJourney done={hasGraph ? 1 : 0} compact className="mb-8" />
-    <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-8">
         {active ? (
           <RunPanel key={active.id} run={active} onDismiss={() => { setCurrent(null); runs.reload(); }} onFinished={() => { setCurrent(active); reload(); runs.reload(); }} />
@@ -57,8 +57,8 @@ export default function Overview() {
         </section>
       </div>
 
-      <aside className="space-y-4" aria-label="Project summary">
-        <Card className="border-accent p-5">
+      <aside className="min-w-0 space-y-4" aria-label="Project summary">
+        <Card className="border-line-strong p-5">
           <p className="eyebrow">Next: migrate it</p>
           <p className="mt-1 text-sm text-muted">
             {hasGraph

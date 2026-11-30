@@ -38,12 +38,12 @@ export default function DocumentPage() {
     return <EmptyState title="No document yet" action={<LinkButton href={`/projects/${project.id}`} variant="primary">Go to runs</LinkButton>}>Run an analysis and the understanding document appears here, with every claim linked to its evidence.</EmptyState>;
   }
   return (
-    <div className="grid gap-10 lg:grid-cols-[220px_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
       <aside className="lg:sticky lg:top-6 lg:self-start">
         <nav aria-label="Document contents">
           <p className="eyebrow mb-2">Contents</p>
-          <ol className="space-y-0.5 text-sm">
-            {headings.map((h) => <li key={h.id}><a href={`#${h.id}`} className="block rounded px-2 py-1 text-muted hover:bg-surface-2 hover:text-ink">{h.text.replace(/^\d+\.\s*/, "")}</a></li>)}
+          <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 text-sm lg:mx-0 lg:block lg:space-y-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
+            {headings.map((h) => <li key={h.id}><a href={`#${h.id}`} className="block whitespace-nowrap rounded px-2 py-1 text-muted hover:bg-surface-2 hover:text-ink lg:whitespace-normal">{h.text.replace(/^\d+\.\s*/, "")}</a></li>)}
           </ol>
         </nav>
         <div className="mt-6 flex flex-wrap gap-2 lg:flex-col" role="group" aria-label="Export">

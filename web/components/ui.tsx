@@ -11,7 +11,7 @@ export const cx = (...a: Array<string | false | null | undefined>) => a.filter(B
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const BASE = "inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap select-none transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-10 px-4 text-sm";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-accent-ink hover:brightness-110 active:brightness-95 shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]",
+  primary: "bg-accent text-accent-ink hover:brightness-110 active:brightness-95",
   secondary: "bg-surface border border-line-strong text-ink hover:bg-surface-2",
   ghost: "text-ink hover:bg-surface-2",
   danger: "bg-danger text-white hover:brightness-110 dark:text-black",
@@ -88,8 +88,8 @@ export function LoadingBlock({ label = "Loading", rows = 3 }: { label?: string; 
 }
 export function EmptyState({ title, children, action, glyph }: { title: string; children?: ReactNode; action?: ReactNode; glyph?: ReactNode }) {
   return (
-    <div className="dotgrid rounded-xl border border-dashed border-line-strong px-6 py-14 text-center">
-      <div className="mx-auto mb-4 grid size-12 place-items-center rounded-full border border-line-strong bg-surface text-muted" aria-hidden="true">
+    <div className="rounded-xl border border-dashed border-line-strong px-6 py-14 text-center">
+      <div className="mx-auto mb-4 grid size-10 place-items-center text-muted" aria-hidden="true">
         {glyph ?? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 7h16M4 12h10M4 17h6" strokeLinecap="round" /></svg>}
       </div>
       <h3 className="display text-3xl">{title}</h3>
@@ -119,26 +119,26 @@ export function Notice({ tone = "info", title, children }: { tone?: "info" | "wa
 
 /* ------------------------------------------------------------------ status, confidence, glyphs */
 const STATUS: Record<RunStatus, { label: string; cls: string }> = {
-  queued: { label: "Queued", cls: "bg-surface-2 text-muted" },
-  running: { label: "Running", cls: "bg-accent-soft text-accent" },
-  succeeded: { label: "Succeeded", cls: "bg-ok-soft text-ok" },
-  failed: { label: "Failed", cls: "bg-danger-soft text-danger" },
-  stopped_budget: { label: "Stopped at budget", cls: "bg-warn-soft text-warn" },
-  cancelled: { label: "Cancelled", cls: "bg-surface-2 text-muted" },
+  queued: { label: "Queued", cls: "text-muted" },
+  running: { label: "Running", cls: "text-accent" },
+  succeeded: { label: "Succeeded", cls: "text-ok" },
+  failed: { label: "Failed", cls: "text-danger" },
+  stopped_budget: { label: "Stopped at budget", cls: "text-warn" },
+  cancelled: { label: "Cancelled", cls: "text-muted" },
 };
 export function StatusPill({ status }: { status: RunStatus | null | undefined }) {
-  if (!status) return <span className="eyebrow">No runs</span>;
+  if (!status) return <span className="text-sm text-muted">No runs</span>;
   const s = STATUS[status];
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium", s.cls)}>
+    <span className={cx("inline-flex items-center gap-2 whitespace-nowrap text-sm", s.cls)}>
       <span className={cx("size-1.5 rounded-full bg-current", status === "running" && "live-dot")} aria-hidden="true" />
       {s.label}
     </span>
   );
 }
 export function SeverityTag({ severity }: { severity: Severity }) {
-  const c = { high: "bg-danger-soft text-danger", medium: "bg-warn-soft text-warn", low: "bg-ok-soft text-ok" }[severity];
-  return <span className={cx("rounded px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide", c)}>{severity}</span>;
+  const c = { high: "text-danger", medium: "text-warn", low: "text-ok" }[severity];
+  return <span className={cx("inline-flex items-center gap-1.5 text-sm font-medium", c)}><span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{severity[0]!.toUpperCase() + severity.slice(1)}</span>;
 }
 
 /** Three-segment meter: confidence is derived from evidence, so it is shown as a reading, not a score. */
@@ -150,7 +150,7 @@ export function ConfidenceMeter({ value, showLabel = true }: { value: Confidence
       <span className="inline-flex gap-[3px]" aria-hidden="true">
         {[1, 2, 3].map((i) => <span key={i} className="h-2.5 w-3.5 rounded-[2px]" style={{ background: i <= n ? color : "var(--line)" }} />)}
       </span>
-      {showLabel ? <span className="font-mono text-xs">{value}</span> : <span className="sr-only">Confidence {value}</span>}
+      {showLabel ? <span className="text-xs capitalize">{value}</span> : <span className="sr-only">Confidence {value}</span>}
     </span>
   );
 }
@@ -190,7 +190,7 @@ export function Dialog({ open, onClose, title, children, footer }: { open: boole
     <dialog
       ref={ref} aria-labelledby={id} onClose={onClose}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-line-strong bg-surface p-0 text-ink shadow-[var(--shadow)]"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-line-strong bg-surface p-0 text-ink shadow-[var(--shadow)]"
     >
       {open && (
         <div className="p-6">

@@ -41,9 +41,9 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
             return (
               <li key={t.seg}>
                 <Link href={href} aria-current={active ? "page" : undefined}
-                  className={cx("block border-b-2 px-4 py-3 text-sm font-medium", active ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink")}>
+                  className={cx("block border-b-2 px-4 py-3 text-sm font-medium", active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink")}>
                   {t.label}
-                  {t.seg === "/findings" && p.open_findings ? <span className="ml-2 rounded-full bg-danger px-1.5 py-0.5 text-[11px] text-white dark:text-black">{p.open_findings}</span> : null}
+                  {t.seg === "/findings" && p.open_findings ? <span className="tnum ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs text-ink">{p.open_findings}</span> : null}
                 </Link>
               </li>
             );

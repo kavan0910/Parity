@@ -51,7 +51,7 @@ function FindingCard({ f, projectId, onChanged }: { f: Finding; projectId: strin
     <Card id={f.id} className="scroll-mt-24 p-5 sm:p-6 target:border-accent">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="min-w-0 flex-1 text-lg font-semibold leading-snug">{f.title}</h2>
-        <div className="flex items-center gap-2"><SeverityTag severity={f.severity} />{res && <span className="rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-medium text-ok">{LABEL[res.status] ?? res.status}</span>}</div>
+        <div className="flex items-center gap-2"><SeverityTag severity={f.severity} />{res && <span className="inline-flex items-center gap-1.5 text-sm text-ok"><span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{LABEL[res.status] ?? res.status}</span>}</div>
       </div>
       {f.detail && <p className="mt-2 max-w-prose text-muted">{f.detail}</p>}
 

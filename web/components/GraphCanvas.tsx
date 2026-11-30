@@ -36,6 +36,10 @@ export function GraphCanvas({ nodes, edges, selectedId, onSelect }: GraphCanvasP
   const [panning, setPanning] = useState(false);
   const [themeTick, setThemeTick] = useState(0);
   const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
+  // two-finger pinch: active pointers, the pinch start (distance, zoom, world point under the fingers) and whether this gesture pinched
+  const pts = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d0: number; k0: number; wx: number; wy: number } | null>(null);
+  const pinched = useRef(false);
 
   const key = useMemo(() => nodes.map((n) => n.id).join("|") + "#" + edges.length, [nodes, edges]);
   const pos = useMemo<Map<string, Point>>(() => layoutGraph(nodes, edges, { width: W, height: H, focusId: selectedId }),
@@ -167,10 +171,31 @@ export function GraphCanvas({ nodes, edges, selectedId, onSelect }: GraphCanvasP
         ref={canvas} tabIndex={0} role="img"
         aria-label={`Relationship graph with ${nodes.length} nodes and ${edges.length} edges. This view is a visual aid; use the node list for full keyboard and screen reader access. Plus and minus zoom, arrow keys pan.`}
         style={{ width: size.w, height: size.h, touchAction: "none", cursor: panning ? "grabbing" : hover ? "pointer" : "grab" }}
-        onPointerDown={(e) => { (e.target as Element).setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; }}
+        onPointerDown={(e) => {
+          const el = e.currentTarget; el.setPointerCapture(e.pointerId);
+          pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pts.current.size === 2) {
+            const [a, b] = [...pts.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
+            const r = el.getBoundingClientRect(); const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+            pinch.current = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, k0: view.k, wx: (cx - view.x) / view.k, wy: (cy - view.y) / view.k };
+            drag.current = null; pinched.current = true; setPanning(false); setHover(null);
+          } else if (pts.current.size === 1) {
+            pinched.current = false;
+            drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+          }
+        }}
         onPointerMove={(e) => {
-          const d = drag.current;
+          if (pts.current.has(e.pointerId)) pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
           const r = e.currentTarget.getBoundingClientRect();
+          const pn = pinch.current;
+          if (pn && pts.current.size >= 2) {
+            const [a, b] = [...pts.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
+            const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+            const k = Math.max(0.2, Math.min(8, (pn.k0 * Math.hypot(a.x - b.x, a.y - b.y)) / pn.d0));
+            setView({ k, x: cx - pn.wx * k, y: cy - pn.wy * k });  // keeps the point under your fingers fixed, so two-finger drag pans too
+            return;
+          }
+          const d = drag.current;
           if (d) {
             const dx = e.clientX - d.x, dy = e.clientY - d.y;
             if (Math.abs(dx) + Math.abs(dy) > 3 && !d.moved) { d.moved = true; setPanning(true); }
@@ -178,9 +203,17 @@ export function GraphCanvas({ nodes, edges, selectedId, onSelect }: GraphCanvasP
           } else setHover(hit(e.clientX - r.left, e.clientY - r.top));
         }}
         onPointerUp={(e) => {
+          pts.current.delete(e.pointerId);
+          if (pinch.current && pts.current.size < 2) {
+            pinch.current = null;
+            const left = [...pts.current.values()][0];
+            if (left) { drag.current = { x: left.x, y: left.y, vx: view.x, vy: view.y, moved: true }; setPanning(true); } else { drag.current = null; setPanning(false); }
+            return;
+          }
           const d = drag.current; drag.current = null; setPanning(false);
-          if (d && !d.moved) { const r = e.currentTarget.getBoundingClientRect(); const id = hit(e.clientX - r.left, e.clientY - r.top); if (id) onSelect(id); }
+          if (d && !d.moved && !pinched.current) { const r = e.currentTarget.getBoundingClientRect(); const id = hit(e.clientX - r.left, e.clientY - r.top); if (id) onSelect(id); }
         }}
+        onPointerCancel={(e) => { pts.current.delete(e.pointerId); if (pts.current.size < 2) pinch.current = null; if (pts.current.size === 0) { drag.current = null; setPanning(false); } }}
         onPointerLeave={() => setHover(null)}
         onKeyDown={(e) => {
           const step = 40;

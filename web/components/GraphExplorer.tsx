@@ -112,7 +112,7 @@ export function GraphExplorer() {
                 if (e.key === "ArrowRight") { setTab(order[(i + 1) % 3]!); document.getElementById(`tab-${order[(i + 1) % 3]}`)?.focus(); }
                 if (e.key === "ArrowLeft") { setTab(order[(i + 2) % 3]!); document.getElementById(`tab-${order[(i + 2) % 3]}`)?.focus(); }
               }}
-              className={cx("rounded-md px-4 py-1.5 text-sm font-medium", tab === t ? "bg-ink text-bg" : "text-muted hover:text-ink")}>{l}</button>
+              className={cx("whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium sm:px-4", tab === t ? "bg-ink text-bg" : "text-muted hover:text-ink")}>{l}</button>
           ))}
         </div>
 

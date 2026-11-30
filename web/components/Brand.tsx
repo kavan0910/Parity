@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export function Logo({ href = "/", className }: { href?: string; className?: string }) {
+export function Logo({ href = "/", className, mono = true }: { href?: string; className?: string; mono?: boolean }) {
   return (
-    <Link href={href} className={`inline-flex items-center gap-2.5 font-mono text-[15px] font-semibold ${className ?? ""}`} aria-label="Parity home">
+    <Link href={href} className={`inline-flex items-center gap-2.5 text-[15px] font-semibold ${mono ? "font-mono" : "tracking-tight"} ${className ?? ""}`} aria-label="Parity home">
       <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="24" height="24" rx="6" stroke="currentColor" strokeWidth="1.6" />
         <circle cx="7.5" cy="8" r="2" fill="var(--accent)" />

@@ -10,12 +10,13 @@ export function StoryPanel({ n }: { n: 0 | 1 | 2 | 3 | 4 }) {
   return <div className="pn" data-n={n} aria-hidden="true">{PANELS[n]}</div>;
 }
 
+// x and y are the centre of each node, in percent of the card, so an edge can end exactly at a node
 const NODES = [
-  { id: "a", x: 14, y: 14, t: "GET /api/orders", k: "endpoint" },
-  { id: "b", x: 14, y: 46, t: "orderService.js", k: "component" },
-  { id: "c", x: 62, y: 14, t: "Order", k: "entity" },
-  { id: "d", x: 62, y: 46, t: "Product", k: "entity" },
-  { id: "e", x: 38, y: 78, t: "Bulk discount", k: "rule" },
+  { id: "a", x: 26, y: 20, t: "GET /api/orders", k: "endpoint" },
+  { id: "b", x: 26, y: 50, t: "orderService.js", k: "component" },
+  { id: "c", x: 74, y: 20, t: "Order", k: "entity" },
+  { id: "d", x: 74, y: 50, t: "Product", k: "entity" },
+  { id: "e", x: 50, y: 80, t: "Bulk discount", k: "rule" },
 ];
 
 const PANELS: Record<number, React.ReactNode> = {
@@ -25,7 +26,7 @@ const PANELS: Record<number, React.ReactNode> = {
       <svg viewBox="0 0 100 100" className="pn-graph" preserveAspectRatio="none">
         {([["a", "b"], ["b", "c"], ["b", "d"], ["b", "e"]] as const).map(([f, t], i) => {
           const A = NODES.find((x) => x.id === f)!, B = NODES.find((x) => x.id === t)!;
-          return <line key={f + t} className="pn-edge" pathLength={1} style={v({ "--i": i })} x1={A.x + 12} y1={A.y + 5} x2={B.x + 12} y2={B.y + 5} />;
+          return <line key={f + t} className="pn-edge" pathLength={1} style={v({ "--i": i })} x1={A.x} y1={A.y} x2={B.x} y2={B.y} />;
         })}
       </svg>
       {NODES.map((nd, i) => (
@@ -38,9 +39,9 @@ const PANELS: Record<number, React.ReactNode> = {
     <div className="pn-card">
       <div className="pn-bar"><span>approval</span><b>map v1</b></div>
       {[["RULE-0003", "Bulk discount over 10 items", "preserve"], ["Q-1", "Float discount is not rounded", "preserve"], ["Q-2", "Checkout answers 500 on success", "fix"]].map(([id, t, d], i) => (
-        <div key={id} className="pn-decide" style={v({ "--i": i })}>
+        <div key={id} className={`pn-decide ${d === "fix" ? "flip" : ""}`} style={v({ "--i": i })}>
           <span className="id">{id}</span><span className="tx">{t}</span>
-          <span className="seg"><i className={d === "preserve" ? "sel" : ""}>keep</i><i className={d === "fix" ? "sel" : ""}>fix</i></span>
+          <span className="seg"><i className={d === "fix" ? "sel first" : "sel"}>keep</i><i className={d === "fix" ? "second" : ""}>fix</i></span>
         </div>
       ))}
       <div className="pn-approve"><span>signed off by you</span><b>approve</b></div>
@@ -75,8 +76,8 @@ const PANELS: Record<number, React.ReactNode> = {
   4: (
     <div className="pn-card">
       <div className="pn-bar"><span>router · traffic</span><b className="pn-live">flipping</b></div>
-      {[["SLICE-0001", "config"], ["SLICE-0002", "data"], ["SLICE-0003", "orders"], ["SLICE-0004", "bootstrap"]].map(([id, nm], i) => (
-        <div key={id} className="pn-route" style={v({ "--i": i })}>
+      {[["SLICE-0001", "config", 1], ["SLICE-0002", "data", 1], ["SLICE-0003", "orders", 0.62], ["SLICE-0004", "bootstrap", 0.24]].map(([id, nm, w], i) => (
+        <div key={id} className="pn-route" style={v({ "--i": i, "--w": w as number })}>
           <span className="id">{id}</span><span className="nm">{nm}</span>
           <span className="trk"><i /></span><span className="to"><s>legacy</s><b>new</b></span>
         </div>

@@ -43,7 +43,7 @@ export default function UsagePage() {
             <p className="mt-2 text-sm text-muted">Generous limits for internal and design-partner use.</p>
           </Card>
           <Card className="border-dashed border-line-strong bg-surface-2 p-6">
-            <div className="flex items-center gap-2"><span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-semibold text-warn">Billing not enabled yet</span></div>
+            <div className="flex items-center gap-2"><span className="inline-flex items-center gap-1.5 text-sm text-warn"><span className="size-1.5 rounded-full bg-current" aria-hidden="true" />Billing not enabled yet</span></div>
             <p className="mt-3">There is nothing to pay and no card is stored. Usage is metered so you can see what a run costs, but no invoices are issued.</p>
             <p className="mt-2 text-sm text-muted">When paid plans launch you will be told before any limit changes, and nothing is charged without an explicit opt-in.</p>
           </Card>

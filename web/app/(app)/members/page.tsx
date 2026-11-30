@@ -55,16 +55,16 @@ export default function MembersPage() {
       <PageHeader eyebrow={workspace?.name} title="Members">People who can see and work on this workspace&apos;s projects.</PageHeader>
       {members.loading && !members.data ? <LoadingBlock label="Loading members" rows={4} /> : members.error ? <ErrorState error={members.error} onRetry={members.reload} /> : members.data?.items.length === 0 ? <EmptyState title="No members" /> : (
         <Card className="rise rise-1 mb-10 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
+          <table className="w-full text-left text-sm sm:min-w-[520px]">
             <caption className="sr-only">Workspace members</caption>
-            <thead className="eyebrow border-b border-line"><tr><th scope="col" className="px-4 py-3 font-normal">Person</th><th scope="col" className="px-4 py-3 font-normal">Role</th><th scope="col" className="px-4 py-3 font-normal">Joined</th><th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th></tr></thead>
+            <thead className="eyebrow border-b border-line"><tr><th scope="col" className="px-4 py-3 font-normal">Person</th><th scope="col" className="px-4 py-3 font-normal">Role</th><th scope="col" className="hidden px-4 py-3 font-normal sm:table-cell">Joined</th><th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {members.data?.items.map((m) => (
                 <tr key={m.user_id} className="border-b border-line last:border-0">
-                  <td className="px-4 py-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-accent-soft font-mono text-xs font-semibold text-accent" aria-hidden="true">{(m.name ?? m.email).slice(0, 2).toUpperCase()}</span><div><p className="font-medium">{m.name ?? m.email}{m.user_id === user?.id && <span className="ml-2 text-xs text-muted">(you)</span>}</p><p className="text-xs text-muted">{m.email}</p></div></div></td>
-                  <td className="px-4 py-3"><span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium capitalize">{m.role}</span></td>
-                  <td className="px-4 py-3 text-muted">{m.created_at ? dateTime(m.created_at) : "n/a"}</td>
-                  <td className="px-4 py-3 text-right">{canManage && m.user_id !== user?.id && <Button variant="ghost" onClick={() => setRemoving(m)} aria-label={`Remove ${m.email}`}>Remove</Button>}</td>
+                  <td className="px-3 py-3 sm:px-4"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-surface-2 text-xs font-medium text-ink" aria-hidden="true">{(m.name ?? m.email).slice(0, 2).toUpperCase()}</span><div><p className="font-medium">{m.name ?? m.email}{m.user_id === user?.id && <span className="ml-2 text-xs text-muted">(you)</span>}</p><p className="text-xs text-muted">{m.email}</p></div></div></td>
+                  <td className="px-3 py-3 sm:px-4"><span className="text-sm capitalize">{m.role}</span></td>
+                  <td className="hidden px-4 py-3 text-muted sm:table-cell">{m.created_at ? dateTime(m.created_at) : "n/a"}</td>
+                  <td className="px-3 py-3 text-right sm:px-4">{canManage && m.user_id !== user?.id && <Button variant="ghost" onClick={() => setRemoving(m)} aria-label={`Remove ${m.email}`}>Remove</Button>}</td>
                 </tr>
               ))}
             </tbody>

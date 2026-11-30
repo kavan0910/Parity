@@ -1,49 +1,49 @@
 @import "tailwindcss";
 
-/* Design tokens. "Evidence ledger": warm paper and ink, one teal accent, mono for anything that is a fact. */
+/* Design tokens. Printed test report: a neutral ramp, hairlines, one teal accent used for the primary action and selection, mono for citations. */
 :root {
-  --bg: #f5f3ec;
-  --surface: #fbfaf6;
-  --surface-2: #eeebe0;
-  --ink: #15140f;
-  --muted: #5b5849;
-  --line: #d8d4c4;
-  --line-strong: #b9b49f;
+  --bg: #f5f5f3;
+  --surface: #ffffff;
+  --surface-2: #ececea;
+  --ink: #17181a;
+  --muted: #5d6065;
+  --line: #deded9;
+  --line-strong: #c3c3bd;
   --accent: #0b6b62;
   --accent-ink: #ffffff;
-  --accent-soft: #dcebe6;
-  --warn: #8a4f00;
-  --warn-soft: #f4e6c9;
-  --danger: #a32222;
-  --danger-soft: #f6dcd6;
+  --accent-soft: #e0eeea;
+  --warn: #8a5a00;
+  --warn-soft: #f4ead2;
+  --danger: #b3261e;
+  --danger-soft: #f8e1de;
   --ok: #1a6b3a;
-  --ok-soft: #d9ecdd;
+  --ok-soft: #dff0e4;
   --t-component: #2f5f9e;
   --t-endpoint: #0b6b62;
   --t-data_entity: #a86a00;
   --t-business_rule: #b4452b;
   --t-external_dependency: #6b4fa0;
-  --t-config: #7a7767;
-  --grid-dot: rgba(21, 20, 15, 0.09);
-  --shadow: 0 1px 0 rgba(21, 20, 15, 0.04), 0 8px 24px -12px rgba(21, 20, 15, 0.18);
+  --t-config: #7a7a72;
+  --grid-dot: rgba(23, 24, 26, 0.08);
+  --shadow: 0 12px 32px -16px rgba(23, 24, 26, 0.25);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a0a08; --surface: #131310; --surface-2: #1c1c17; --ink: #f2f0e8; --muted: #a29f91; --line: #2a2923; --line-strong: #46443a;
-    --accent: #5eead4; --accent-ink: #04201c; --accent-soft: #10302b; --warn: #fbbf24; --warn-soft: #33270b;
-    --danger: #f87171; --danger-soft: #3a1717; --ok: #6ee7a0; --ok-soft: #12301e;
-    --t-component: #7fa8e6; --t-endpoint: #5eead4; --t-data_entity: #f0b44c; --t-business_rule: #f08a6e; --t-external_dependency: #b49ae0; --t-config: #8e8b7a;
-    --grid-dot: rgba(242, 240, 232, 0.07); --shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+    --bg: #121214; --surface: #19191b; --surface-2: #232326; --ink: #ececee; --muted: #9f9fa5; --line: #2b2b2f; --line-strong: #424247;
+    --accent: #5eead4; --accent-ink: #04201c; --accent-soft: #17302e; --warn: #e5b34a; --warn-soft: #2e2610;
+    --danger: #f08a7e; --danger-soft: #331b18; --ok: #7ad4a0; --ok-soft: #14281d;
+    --t-component: #7fa8e6; --t-endpoint: #5eead4; --t-data_entity: #f0b44c; --t-business_rule: #f08a6e; --t-external_dependency: #b49ae0; --t-config: #8e8e96;
+    --grid-dot: rgba(236, 236, 238, 0.07); --shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0a0a08; --surface: #131310; --surface-2: #1c1c17; --ink: #f2f0e8; --muted: #a29f91; --line: #2a2923; --line-strong: #46443a;
-  --accent: #5eead4; --accent-ink: #04201c; --accent-soft: #10302b; --warn: #fbbf24; --warn-soft: #33270b;
-  --danger: #f87171; --danger-soft: #3a1717; --ok: #6ee7a0; --ok-soft: #12301e;
-  --t-component: #7fa8e6; --t-endpoint: #5eead4; --t-data_entity: #f0b44c; --t-business_rule: #f08a6e; --t-external_dependency: #b49ae0; --t-config: #8e8b7a;
-  --grid-dot: rgba(242, 240, 232, 0.07); --shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+  --bg: #121214; --surface: #19191b; --surface-2: #232326; --ink: #ececee; --muted: #9f9fa5; --line: #2b2b2f; --line-strong: #424247;
+  --accent: #5eead4; --accent-ink: #04201c; --accent-soft: #17302e; --warn: #e5b34a; --warn-soft: #2e2610;
+  --danger: #f08a7e; --danger-soft: #331b18; --ok: #7ad4a0; --ok-soft: #14281d;
+  --t-component: #7fa8e6; --t-endpoint: #5eead4; --t-data_entity: #f0b44c; --t-business_rule: #f08a6e; --t-external_dependency: #b49ae0; --t-config: #8e8e96;
+  --grid-dot: rgba(236, 236, 238, 0.07); --shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
 
@@ -64,14 +64,16 @@
   --color-danger-soft: var(--danger-soft);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  /* Apple type: San Francisco on Apple devices (-apple-system picks the text or display cut by size); self-hosted Inter, the closest
+     match, everywhere else. Regular-to-medium weights and tight display tracking, as in Apple's own product pages. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 html { background: var(--bg); }
 body {
-  background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+  background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; font-weight: 400; line-height: 1.5; font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; min-height: 100dvh;
 }
 .dotgrid { background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px); background-size: 18px 18px; }
@@ -81,8 +83,8 @@ body {
 .skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; }
 .skip-link:focus { top: 8px; }
 
-.eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; line-height: 1.02; }
+.eyebrow { font-family: var(--font-sans); font-size: 12.5px; font-weight: 450; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.026em; line-height: 1.06; text-wrap: balance; }
 .tnum { font-variant-numeric: tabular-nums; }
 
 /* evidence quote: a ledger line with a line-number gutter */
@@ -91,8 +93,8 @@ body {
 
 /* rendered markdown */
 .prose-doc { max-width: 74ch; }
-.prose-doc h1 { font-family: var(--font-display); font-size: 2.6rem; line-height: 1.05; margin: 0 0 0.6rem; }
-.prose-doc h2 { font-family: var(--font-display); font-size: 1.85rem; line-height: 1.1; margin: 2.6rem 0 0.7rem; scroll-margin-top: 90px; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.prose-doc h1 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.026em; font-size: 2.4rem; line-height: 1.08; margin: 0 0 0.6rem; }
+.prose-doc h2 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.022em; font-size: 1.7rem; line-height: 1.15; margin: 2.6rem 0 0.7rem; scroll-margin-top: 90px; padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .prose-doc h3 { font-weight: 600; margin: 1.6rem 0 0.4rem; scroll-margin-top: 90px; }
 .prose-doc p, .prose-doc li { margin: 0.4rem 0; }
 .prose-doc ul, .prose-doc ol { padding-left: 1.3rem; }
@@ -100,9 +102,10 @@ body {
 .prose-doc code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); border: 1px solid var(--line); padding: 0.05em 0.35em; border-radius: 4px; }
 .prose-doc pre { margin: 0.7rem 0; padding: 0.8rem 1rem; background: var(--surface-2); border-left: 2px solid var(--accent); border-radius: 0 8px 8px 0; overflow-x: auto; }
 .prose-doc pre code { background: none; border: 0; padding: 0; font-size: 12.5px; }
-.prose-doc table { border-collapse: collapse; margin: 1rem 0; font-size: 14px; }
+.prose-doc table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1rem 0; font-size: 14px; }
+.prose-doc p, .prose-doc li { overflow-wrap: anywhere; }
 .prose-doc th, .prose-doc td { border-bottom: 1px solid var(--line); padding: 6px 14px 6px 0; text-align: left; }
-.prose-doc em { color: var(--muted); }
+.prose-doc em { color: var(--muted); font-style: normal; }
 .prose-doc a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
