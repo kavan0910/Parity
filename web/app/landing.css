@@ -418,3 +418,10 @@ html:has(.lp), body:has(.lp) { background: #121315; }
   }
 }
 @media (max-width: 1023px) { .bp-content { width: auto; } }
+
+/* section reveals below the hero (techniques/scroll.md §1): hidden only once Reveal has run */
+html[data-reveal-ready] [data-reveal]:not(.is-in) { opacity: 0; transform: translate3d(0, var(--y, 30px), 0); }
+html[data-reveal-ready] [data-reveal] { transition: opacity .7s cubic-bezier(.25,.1,.25,1) var(--d, 0s), transform .7s cubic-bezier(.25,.1,.25,1) var(--d, 0s); }
+h2[data-reveal] { --y: 40px; }
+.proof-field[data-reveal] { --y: 60px; }
+@media (prefers-reduced-motion: reduce) { html[data-reveal-ready] [data-reveal] { opacity: 1 !important; transform: none !important; transition: none; } }
