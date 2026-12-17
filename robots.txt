@@ -1,0 +1,8 @@
+User-Agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /projects
+Disallow: /usage
+Disallow: /members
+
+Sitemap: https://kavan0910.github.io/Parity/sitemap.xml
