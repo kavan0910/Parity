@@ -3,6 +3,9 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3
 export const SITE_NAME = "Parity";
 /** Optional public contact address. When unset, no mailto links are rendered. */
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
+/** Static showcase build (GitHub Pages): no app routes exist, so calls to action point to the repository. */
+export const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
+export const REPO_URL = "https://github.com/kavan0910/Parity";
 export const LEGAL_UPDATED = "2026-11-15";
 
 // <title> <= 60 characters, description <= 160.
@@ -46,6 +49,15 @@ export const STEPS = [
   { name: "Cut over", text: "Route traffic to the new app one approved slice at a time, with a cut-over plan that needs its own approval." },
 ] as const;
 
+/** The same five steps in the short form the page and the app show. `where`: "app" runs in the hosted app, "cli" in the command-line tool. */
+export const JOURNEY = [
+  { t: "Understand", d: "Read the legacy app. Every claim cites a file and a line.", where: "app" },
+  { t: "Approve", d: "You sign off the map and decide, per quirk, to keep or fix it.", where: "cli" },
+  { t: "Migrate", d: "Generate the new app slice by slice, in a sandbox.", where: "cli" },
+  { t: "Prove", d: "Compare it with the running legacy app, case by case.", where: "cli" },
+  { t: "Cut over", d: "Move traffic slice by slice, with a plan you approve.", where: "cli" },
+] as const;
+
 export const FAQ = [
   { q: "What is Parity?", a: "A tool that takes an existing legacy application and migrates it to the newest version of its stack, or to a different technology, then checks that the new app behaves like the old one. Understanding the legacy code is step 1 of five: understand, approve, migrate, prove, cut over." },
   { q: "Which migrations does it support?", a: "Java 8 to 21 and Spring Boot 2 to 3 are the first-class path. Library and API-risk tables also cover Django 3 to 5, Express to Fastify and JavaScript to Go. Other moves are not covered yet." },
@@ -54,7 +66,7 @@ export const FAQ = [
   { q: "Does the AI model run my code?", a: "No. The model returns structured file edits only and has no shell or network tool. Builds and tests run in locked-down Docker containers: tests with no network, builds only through the package mirror you configure." },
   { q: "Is it production ready?", a: "It is a beta. Every step is built and tested, and the sandbox has run for real on three sample apps, but no migration stage has run with a real AI model yet, so the quality of model-written code is unmeasured. Run it on a copy and review every slice before you approve it." },
   { q: "Where does each step run?", a: "The hosted web app runs step 1, understanding the legacy app. Approval and the migration steps run in the command-line tool on your own machine, with Docker." },
-  { q: "How do I get access?", a: "Parity is in early access. Create a workspace, connect your legacy app (a git URL or an archive) and the first step runs straight away. The approval and migration steps run in the command-line tool on your own machine, with Docker." },
+  { q: "How do I get access?", a: "Log in or create a workspace, connect your legacy app (a git URL or an archive) and the first step runs straight away. The approval and migration steps run in the command-line tool on your own machine, with Docker." },
   { q: "Is my code safe?", a: "Your repository is never modified: the source is copied into a project, secrets are withheld or redacted at ingest, and the analysis never executes your code. Generated code runs only in locked-down Docker containers. Excerpts of your code (redacted on a best-effort basis) are sent to the AI model provider during analysis, and there is no zero-retention agreement with a provider yet. Parity is not certified or audited." },
   { q: "How much does it cost?", a: "Billing is not enabled yet. Model usage is metered and every run can be capped with a hard budget that stops it gracefully; re-running unchanged code makes no model calls." },
 ] as const;

@@ -1,21 +1,23 @@
 "use client";
+import { FileRef } from "./Figure";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { errorMessage, useQuery } from "@/lib/hooks";
-import { evidenceRef, relTime } from "@/lib/format";
+import { evidenceRef, relTime, typeLabel } from "@/lib/format";
 import type { Evidence, Finding, GraphEdge, GraphNode } from "@/lib/types";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Button, ConfidenceMeter, ErrorState, LoadingBlock, Notice, SeverityTag, Textarea, TypeTag } from "./ui";
 import { useToast } from "./Toast";
 
 export function EvidenceQuote({ ev }: { ev: Evidence }) {
   return (
-    <figure className="quote overflow-hidden">
-      <figcaption className="flex items-center justify-between gap-3 border-b border-line px-3 py-1.5 font-mono text-xs text-accent">
-        <span className="min-w-0 break-all">{evidenceRef(ev)}</span>
+    <figure className="quote">
+      <figcaption className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 font-mono text-xs font-medium">
+        <span className="min-w-0 [overflow-wrap:anywhere]"><FileRef value={evidenceRef(ev)} /></span>
         {ev.symbol && <span className="shrink-0 text-muted">{ev.symbol}</span>}
       </figcaption>
-      <pre className="m-0 px-3 py-2">{ev.quote}</pre>
+      <pre className="m-0 px-4 py-3">{ev.quote}</pre>
     </figure>
   );
 }
@@ -58,71 +60,66 @@ export function NodeDetail({ projectId, nodeId, findings, onSelect }: { projectI
   }
 
   const rel = (list: GraphEdge[], dir: "out" | "in") => (
-    <ul className="space-y-1.5">
+    <ul className="divide-y divide-line">
       {list.map((e) => {
-        const otherId = dir === "out" ? e.target : e.source;
-        const other = byId.get(otherId);
+        const otherId = dir === "out" ? e.target : e.source, other = byId.get(otherId), I = dir === "out" ? ArrowUpRight : ArrowDownLeft;
         return (
-          <li key={e.id} className="flex flex-wrap items-center gap-x-2 text-sm">
-            <span className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11px]">{e.type}</span>
-            <span aria-hidden="true" className="text-muted">{dir === "out" ? "→" : "←"}</span>
-            <button type="button" onClick={() => onSelect(otherId)} className="min-w-0 truncate text-left font-medium text-accent underline-offset-4 hover:underline">{other?.name ?? otherId}</button>
-            <ConfidenceMeter value={e.confidence} showLabel={false} />
+          <li key={e.id}>
+            <button type="button" onClick={() => onSelect(otherId)} className="group flex min-h-12 w-full items-center gap-3 text-left text-sm">
+              <I size={16} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
+              <span className="w-24 shrink-0 text-muted">{typeLabel(e.type)}</span>
+              <span className="min-w-0 flex-1 truncate font-semibold underline-offset-4 group-hover:underline">{other?.name ?? otherId}</span>
+              <ConfidenceMeter value={e.confidence} showLabel={false} />
+            </button>
           </li>
         );
       })}
     </ul>
   );
+  const H = "title mb-3 text-lg";
 
   return (
-    <article aria-label={`Node ${node.name}`} className="space-y-6">
+    <article aria-label={`Node ${node.name}`} className="card space-y-9 !rounded-[24px] p-5 sm:p-8">
       <header>
         <div className="flex flex-wrap items-center gap-3"><TypeTag type={node.type} /><span className="font-mono text-xs text-muted">{node.id}</span>
-          {node.quirk && <span className="rounded bg-warn-soft px-2 py-0.5 text-xs font-medium text-warn">quirk</span>}
-          {node.suspected_bug && <span className="rounded bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">suspected bug</span>}</div>
-        <h2 className="display mt-2 break-words text-4xl">{node.name}</h2>
-        {node.module && <p className="mt-1 break-all font-mono text-xs text-muted">{node.module}</p>}
-        {node.responsibility && <p className="mt-3 max-w-prose">{node.responsibility}</p>}
+          {node.quirk && <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-[13px] font-semibold text-warn">Quirk</span>}
+          {node.suspected_bug && <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-[13px] font-semibold text-danger">Suspected bug</span>}</div>
+        <h2 className="display mt-3 break-words text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)]">{node.name}</h2>
+        {node.module && <p className="mt-2 [overflow-wrap:anywhere] font-mono text-xs text-muted"><FileRef value={node.module} /></p>}
+        {node.responsibility && <p className="mt-4 max-w-prose text-pretty text-base">{node.responsibility}</p>}
       </header>
 
-      <section aria-labelledby="conf-h" className="rounded-xl border border-line bg-surface-2 p-4">
-        <h3 id="conf-h" className="eyebrow mb-2">Confidence</h3>
-        <ConfidenceMeter value={node.confidence} />
-        <p className="mt-2 text-sm text-muted">{CONFIDENCE_WHY[node.confidence]} Backed by {node.evidence.length} quote{node.evidence.length === 1 ? "" : "s"}.</p>
-      </section>
-
       <section aria-labelledby="ev-h">
-        <h3 id="ev-h" className="eyebrow mb-2">Evidence</h3>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3"><h3 id="ev-h" className="title text-lg">Evidence</h3><span className="flex items-center gap-2 text-sm text-muted">Confidence <ConfidenceMeter value={node.confidence} /></span></div>
         {node.evidence.length === 0 ? <Notice tone="warn">No quote is attached to this node.</Notice> : <div className="space-y-3">{node.evidence.map((ev, i) => <EvidenceQuote key={i} ev={ev} />)}</div>}
+        <p className="mt-3 max-w-prose text-[13px] text-muted">{CONFIDENCE_WHY[node.confidence]} Backed by {node.evidence.length} quote{node.evidence.length === 1 ? "" : "s"}.</p>
       </section>
 
       {(out.length > 0 || inn.length > 0) && (
-        <section aria-labelledby="rel-h" className="space-y-3">
-          <h3 id="rel-h" className="eyebrow">Relationships ({edges.length})</h3>
-          {out.length > 0 && <div><p className="mb-1 text-xs text-muted">Outgoing</p>{rel(out, "out")}</div>}
-          {inn.length > 0 && <div><p className="mb-1 text-xs text-muted">Incoming</p>{rel(inn, "in")}</div>}
+        <section aria-labelledby="rel-h">
+          <h3 id="rel-h" className={H}>Relationships <span className="tnum font-normal text-muted">{edges.length}</span></h3>
+          <div className="grid gap-x-10 gap-y-5 xl:grid-cols-2">
+            {out.length > 0 && <div className="min-w-0"><p className="label border-b border-line pb-2">Outgoing</p>{rel(out, "out")}</div>}
+            {inn.length > 0 && <div className="min-w-0"><p className="label border-b border-line pb-2">Incoming</p>{rel(inn, "in")}</div>}
+          </div>
         </section>
       )}
 
       {related.length > 0 && (
         <section aria-labelledby="fi-h">
-          <h3 id="fi-h" className="eyebrow mb-2">Findings that mention this node</h3>
+          <h3 id="fi-h" className={H}>Findings that mention this node</h3>
           <ul className="space-y-2">
-            {related.map((f) => (
-              <li key={f.id}><Link href={`/projects/${projectId}/findings#${f.id}`} className="flex items-center gap-2 rounded-lg border border-line p-2.5 text-sm hover:bg-surface-2"><SeverityTag severity={f.severity} />{f.title}</Link></li>
-            ))}
+            {related.map((f) => <li key={f.id}><Link href={`/projects/${projectId}/findings#${f.id}`} className="press flex min-h-12 items-center gap-4 rounded-[13px] border border-line px-4 py-3 text-sm font-medium hover:bg-surface-2"><SeverityTag severity={f.severity} />{f.title}</Link></li>)}
           </ul>
         </section>
       )}
 
       <section aria-labelledby="cm-h">
-        <h3 id="cm-h" className="eyebrow mb-2">Comments</h3>
+        <h3 id="cm-h" className={H}>Comments</h3>
         {comments.data?.items.length ? (
-          <ul className="mb-3 space-y-2">
-            {comments.data.items.map((c) => <li key={c.id} className="rounded-lg border border-line p-3 text-sm"><p>{c.text}</p><p className="mt-1 text-xs text-muted">{c.author ?? "someone"} · {relTime(c.created_at)}</p></li>)}
-          </ul>
-        ) : <p className="mb-3 text-sm text-muted">{comments.loading ? "Loading comments" : "No comments on this node yet."}</p>}
-        <form onSubmit={addComment} className="space-y-2">
+          <ul className="mb-4 space-y-2">{comments.data.items.map((c) => <li key={c.id} className="rise rounded-[13px] bg-surface-2 p-4 text-sm"><p>{c.text}</p><p className="mt-1 text-[13px] text-muted">{c.author ?? "someone"}, {relTime(c.created_at)}</p></li>)}</ul>
+        ) : <p className="mb-4 text-sm text-muted">{comments.loading ? "Loading comments" : "No comments on this node yet."}</p>}
+        <form onSubmit={addComment} className="space-y-3">
           <label htmlFor="cmt" className="sr-only">Add a comment on {node.name}</label>
           <Textarea id="cmt" value={text} onChange={(e) => setText(e.target.value)} maxLength={5000} placeholder="Add context for reviewers" />
           <Button type="submit" loading={busy} disabled={!text.trim()}>Comment</Button>

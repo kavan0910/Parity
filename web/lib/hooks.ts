@@ -10,9 +10,9 @@ export interface Query<T> {
   setData: (v: T | ((prev: T | undefined) => T | undefined)) => void;
 }
 
-/** Tiny data hook: runs `fn` when deps change, ignores stale responses, exposes reload. */
-export function useQuery<T>(fn: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[], enabled = true): Query<T> {
-  const [data, setData] = useState<T | undefined>(undefined);
+/** Tiny data hook: runs `fn` when deps change, ignores stale responses, exposes reload. `seed` is shown until the first answer. */
+export function useQuery<T>(fn: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[], enabled = true, seed?: T): Query<T> {
+  const [data, setData] = useState<T | undefined>(seed);
   const [error, setError] = useState<ApiError | Error | null>(null);
   const [loading, setLoading] = useState(enabled);
   const [tick, setTick] = useState(0);

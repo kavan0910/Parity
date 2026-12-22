@@ -45,18 +45,31 @@ A cookie mode is wired so the token can move to an httpOnly cookie without UI ch
 
 ```
 app/            routes (landing for the whole product, hosted app = Phase 1 only; (auth), (app)/dashboard, projects/[pid]/{,document,graph,findings,settings}, usage, members)
-components/     ui primitives, shell, run panel/launcher, graph explorer, canvas, virtual list, node detail
+components/     ui primitives, shell, viaduct drawing, run panel/launcher, graph explorer, canvas, virtual list, node detail
+components/landing/  the public page's scene, motion and stills
 lib/            api.ts (client), sse.ts, token.ts, graphFilter.ts, graphLayout.ts, runState.ts, mock/ (fixtures + fake API)
 tests/          Vitest + Testing Library
 ```
+
+## Design
+
+The product looks like a bridge being replaced on a foggy bay: light theme by day, dark theme by night. Granite stands for
+the legacy app, orange for the migrated one, for progress and for what is live. All tokens, type classes and shared motion are
+in `app/globals.css`; `components/Viaduct.tsx` draws the five-arch viaduct (one arch per migration step) used on the
+dashboard, the project page, the new-project page and the run panel.
+
+Motion has one owner per job. Route changes use React `<ViewTransition>` (`components/Travel.tsx`, the two `template.tsx`
+files, `transitionTypes` on links). State changes inside a page use `motion/react` (markers, lists, cards). Entrances and
+hovers are CSS. Never put a view transition and a `motion` layout animation on the same element. Everything stops under
+`prefers-reduced-motion`.
 
 ## Landing page settings
 
 * `NEXT_PUBLIC_SITE_URL`: the public origin (no trailing slash), used for canonical, sitemap and social URLs.
 * `NEXT_PUBLIC_CONTACT_EMAIL`: optional; when set, "Talk to us" and contact links appear and the legal pages show it.
 
-The 3D effects live in `app/globals.css` (`.scene`, `.stack`, `.plate`, `.tilt`, `.r3d`, `.card3d`) and the small client
-components `components/Tilt3D.tsx` and `components/Reveal3D.tsx`; `components/HeroScene.tsx` is the decorative stack.
+How the landing page is built (files, the 3D scene and its stills, motion attributes, rules) is in
+[`components/landing/README.md`](components/landing/README.md).
 
 ## SEO
 

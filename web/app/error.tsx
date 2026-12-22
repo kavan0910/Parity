@@ -1,11 +1,19 @@
 "use client";
-export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+import { useEffect } from "react";
+import { Button } from "@/components/ui";
+import { MiniSpan } from "@/components/Viaduct";
+
+export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => { console.error(error); }, [error]);
   return (
-    <main id="main" className="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center gap-5 px-6">
-      <p className="eyebrow">Something went wrong</p>
-      <h1 className="display text-5xl">That did not work.</h1>
-      <p className="text-muted">An unexpected error stopped this page. Your data is unaffected. Try again, and if it keeps happening, reload the page.</p>
-      <button type="button" onClick={reset} className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-bg">Try again</button>
-    </main>
+    <div className="relative isolate min-h-dvh">
+      <div className="sky-band" aria-hidden="true" />
+      <main id="main" tabIndex={-1} className="shell flex min-h-dvh flex-col items-start justify-center outline-none">
+        <MiniSpan planned className="mb-8 w-56" />
+        <h1 className="display text-[clamp(2.4rem,1.8rem+3vw,4.5rem)]">That did not work.</h1>
+        <p className="mt-5 max-w-md text-pretty text-muted">An unexpected error stopped this page. Your data is unaffected. Try again, and if it keeps happening, reload the page.</p>
+        <Button variant="primary" onClick={() => retry()} className="mt-7">Try again</Button>
+      </main>
+    </div>
   );
 }
