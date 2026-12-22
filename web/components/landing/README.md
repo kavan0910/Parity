@@ -57,7 +57,6 @@ understand 1.5, approve 2.5, migrate 3.62, prove 4.7, cutover and share 5.9; nig
 | `data-count="24"` | Counts up once; `data-dec`, `data-pre`, `data-suf` format it |
 | `data-pairs-run` | The migrated half of the 24 cases lands as you scroll |
 | `data-dots` | Dots appear in order |
-| `data-spans` | The access arches are drawn with scroll |
 
 ## Rules
 

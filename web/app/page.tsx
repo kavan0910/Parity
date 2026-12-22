@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Check, ChevronDown } from "lucide-react";
 import { Logo } from "@/components/Brand";
-import { Arch } from "@/components/Viaduct";
 import { Evidence } from "@/components/landing/Evidence";
 import { Motion } from "@/components/landing/Motion";
 import { NightBay, Stage } from "@/components/landing/Stage";
@@ -55,11 +54,6 @@ const VERS: Record<string, { from: string; to: string; also?: string }> = {
 
 const NAV = [["#why", "Why Parity"], ["#how", "How it works"], ["#stacks", "Stacks"], ["#results", "Results"], ["#security", "Security"], ["#faq", "FAQ"]] as const;
 
-const ACCESS = [
-  ["Create a workspace", "Sign up and connect your legacy app: a public git URL or an archive."],
-  ["Get the map", "See the estimated cost first, then read the cited map and review the findings."],
-  ["Approve and migrate", "Continue in the command-line tool: approve, migrate slice by slice, prove, cut over."],
-] as const;
 
 // The second sentence of each step, taken from what the page already states further down.
 const STEP_MORE = [
@@ -76,9 +70,9 @@ const TITLES = ["Understand the old app", "Approve the map", "Build the new one 
 const TAGS = [["Suspended member borrow restriction", "LoanService.java:21"], ["Maximum loan limit check", "LoanService.java:24"], ["Book copy availability check", "LoanService.java:28"]] as const;
 const css = (o: Record<string, string | number>) => o as CSSProperties;
 
-/* The main call to action. In the static showcase (GitHub Pages) there is no app to sign up to, so it opens the repository. */
+/* The main call to action. In the static showcase (GitHub Pages) there is no app to log in to, so it opens the repository. */
 function Cta({ className = "lp-btn" }: { className?: string }) {
-  return STATIC_SITE ? <a href={REPO_URL} className={className}>View on GitHub</a> : <Link href="/signup" className={className}>Get early access</Link>;
+  return STATIC_SITE ? <a href={REPO_URL} className={className}>View on GitHub</a> : <Link href="/login" className={className}>Log in</Link>;
 }
 
 /** One frame of the scene: a landscape crop and a portrait one. */
@@ -113,7 +107,7 @@ export default function Landing() {
         <div className="shell">
           <Logo />
           <nav aria-label="Primary">{NAV.map(([h, l]) => <a key={h} href={h}>{l}</a>)}</nav>
-          <div className="lp-act">{!STATIC_SITE && <Link href="/login" className="lp-link">Log in</Link>}<Cta className="lp-btn small" /></div>
+          <div className="lp-act"><Cta className="lp-btn small" /></div>
         </div>
       </header>
 
@@ -130,7 +124,7 @@ export default function Landing() {
                   <p>Upgrade to the latest version or move to a new stack, one slice at a time. Parity records how your running app behaves and shows, case by case, that the new one answers the same way.</p>
                   <div>
                     <div className="lp-ctas"><Cta /><a href="#how" className="lp-link">See how it works</a></div>
-                    <p className="hero-note">{STATIC_SITE ? "In beta. The code, the user guide and sample runs are on GitHub." : "Free during early access. No card needed."}</p>
+                    {STATIC_SITE && <p className="hero-note">In beta. The code, the user guide and sample runs are on GitHub.</p>}
                   </div>
                 </div>
               </div>
@@ -250,11 +244,6 @@ export default function Landing() {
           <ul className="who" data-rise>{WHO.map(([t, d]) => <li key={t}><h3 className="title">{t}</h3><p>{d}</p></li>)}</ul>
         </Section>
 
-        <Section id="access" title="Start in minutes. See your legacy app mapped today." lead="Parity is in early access. Billing is not enabled yet, so workspaces run on the internal plan with a hard spending cap. The first step runs here; approval and migration run in the command-line tool.">
-          <ol className="access" data-spans>{ACCESS.map(([t, d], i) => <li key={t}><Arch state="new" i={i} /><h3 className="title"><span className="sr-only">Step {i + 1}: </span>{t}</h3><p>{d}</p></li>)}</ol>
-          <div className="lp-ctas"><Cta />{CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`} className="lp-link">Talk to us</a>}</div>
-        </Section>
-
         <section id="faq" aria-labelledby="faq-h" className="shell lp-sec faq">
           <h2 id="faq-h" data-split className="display lp-h2">Questions about migrating a legacy app</h2>
           <div>{FAQ.map((f) => <details key={f.q} name="faq"><summary><h3>{f.q}</h3><ChevronDown size={20} aria-hidden /></summary><p>{f.a}</p></details>)}</div>
@@ -264,7 +253,7 @@ export default function Landing() {
           <Bay name="night" /><NightBay />
           <div className="shell">
             <h2 id="cta-h" data-split className="display">Migrate the app you have put off longest.</h2>
-            <p>{STATIC_SITE ? "Parity is in beta. The code, the user guide and the sample migrations are on GitHub." : "Create a workspace, connect your legacy app and get the cited map. Early access is free while billing is not enabled."}</p>
+            <p>{STATIC_SITE ? "Parity is in beta. The code, the user guide and the sample migrations are on GitHub." : "Log in, connect your legacy app and get the cited map."}</p>
             <div className="lp-ctas"><Cta /><a href="#how" className="lp-link">See how it works</a></div>
           </div>
         </section>
@@ -275,8 +264,8 @@ export default function Landing() {
           <div><Logo /><p>Migrate legacy apps. Prove parity.</p></div>
           <nav aria-label="Product"><p>Product</p>{[["#why", "Why Parity"], ["#how", "How it works"], ["#stacks", "Supported stacks"], ["#results", "Results"]].map(([h, l]) => <a key={h} href={h}>{l}</a>)}</nav>
           <nav aria-label="Trust"><p>Trust</p><a href="#security">Security and control</a><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
-          <nav aria-label="Account"><p>Get started</p><Cta className="" />{!STATIC_SITE && <Link href="/login">Log in</Link>}{CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>}</nav>
-          <p className="lp-foot-end">Early access. Your source is read in a sandbox, secrets are redacted at ingest, and migration code runs only in locked-down Docker containers.</p>
+          <nav aria-label="Account"><p>Get started</p><Cta className="" />{CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>}</nav>
+          <p className="lp-foot-end">Your source is read in a sandbox, secrets are redacted at ingest, and migration code runs only in locked-down Docker containers.</p>
         </div>
       </footer>
       <Motion />

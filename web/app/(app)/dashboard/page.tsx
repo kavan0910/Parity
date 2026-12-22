@@ -8,6 +8,7 @@ import { useQuery } from "@/lib/hooks";
 import { num, relTime, usd } from "@/lib/format";
 import { rememberProjects } from "@/lib/projectCache";
 import { EmptyState, ErrorState, LinkButton, LoadingBlock, PageHeader, Skeleton, StatusPill, at } from "@/components/ui";
+import { EarlyAccess } from "@/components/EarlyAccess";
 import { Figure } from "@/components/Figure";
 import { MigrationJourney } from "@/components/MigrationJourney";
 import { MiniSpan } from "@/components/Viaduct";
@@ -31,6 +32,7 @@ export default function Dashboard() {
       <PageHeader eyebrow={workspace?.name ?? "Workspace"} title="Your migrations" actions={canCreate && <LinkButton href="/projects/new" variant="primary" transitionTypes={["forward"]}><Plus size={17} strokeWidth={2.4} aria-hidden />Migrate an app</LinkButton>}>
         Each project is one legacy app on its way to a newer version or a different stack. This app runs step 1; approval and the migration itself run in the command-line tool.
       </PageHeader>
+      <EarlyAccess />
 
       {projects.loading && !projects.data ? <><Skeleton className="mb-10 h-72 !rounded-[24px]" /><LoadingBlock label="Loading projects" rows={3} /></> : projects.error ? (
         <ErrorState error={projects.error} onRetry={projects.reload} title="Could not load projects" />

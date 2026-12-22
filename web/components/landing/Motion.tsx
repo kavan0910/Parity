@@ -62,7 +62,6 @@ export function Motion() {
           tl.from(g.querySelectorAll(".new"), { y: -26, autoAlpha: 0, ease: "power2.out", duration: 0.5, stagger: 0.12 });
         });
         all("[data-dots]").forEach((g) => gsap.from(g.children, { scale: 0, duration: 0.5, ease: "power3.out", stagger: { amount: 0.9, from: "start" }, scrollTrigger: { trigger: g, start: "top 88%", once: true } }));
-        all("[data-spans]").forEach((g) => gsap.from(g.querySelectorAll(".via-new"), { strokeDashoffset: 1, ease: "none", stagger: 0.5, scrollTrigger: { trigger: g, start: "top 82%", end: "top 38%", scrub: 0.3 } }));
       }, root);
       undo = () => { gsap.ticker.remove(tick); lenis.destroy(); ctx.revert(); };
       ScrollTrigger.refresh();

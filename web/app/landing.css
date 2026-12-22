@@ -118,7 +118,7 @@ html:not([data-stage]) .lp-bar { position: absolute; }   /* no script to make it
 @media (min-width: 900px) and (max-height: 760px) { .ch-copy { padding-top: 84px; } .ch h3 { font-size: clamp(2.2rem, 4vw, 4rem); max-width: 16ch; } .ch-copy p { font-size: 15px; } }
 
 @media (min-width: 2200px) {
-  .lp { font-size: 20px; } .ch-copy p, .sec-list p, .who p, .access p, .paths li > div, .faq details p { font-size: 20px; } .ch-copy { grid-template-columns: minmax(0, 1fr) 36rem; } .ch-copy > div { max-width: 36rem; } .hero-row > p { font-size: 1.5rem; }
+  .lp { font-size: 20px; } .ch-copy p, .sec-list p, .who p, .paths li > div, .faq details p { font-size: 20px; } .ch-copy { grid-template-columns: minmax(0, 1fr) 36rem; } .ch-copy > div { max-width: 36rem; } .hero-row > p { font-size: 1.5rem; }
   .tag, .slice b, .end span, .rail, .tally > * { zoom: 1.35; } .tally { right: calc(50vw - 948px); bottom: 150px; max-width: 42rem; } .tally-pairs { bottom: 128px; max-width: none; }
 }
 
@@ -187,14 +187,11 @@ html:not([data-stage]) .lp-bar { position: absolute; }   /* no script to make it
 .res-more { display: grid; gap: 28px 48px; margin: clamp(56px, 7vw, 104px) 0 40px; padding-top: 36px; border-top: 1px solid var(--line); } .res-more > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; } .res-more dd { font-size: clamp(2.2rem, 1.6rem + 1.6vw, 3.4rem); } .res-more dt { color: var(--muted); max-width: 20rem; }
 @media (min-width: 800px) { .res { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); row-gap: 72px; } .res-more { grid-template-columns: repeat(3, 1fr); } .res-pairs { grid-template-columns: repeat(24, 1fr); } }
 
-.sec-list { display: grid; gap: 40px 64px; } .sec-list h3, .who h3, .access h3 { font-size: clamp(1.2rem, 1.1rem + .5vw, 1.5rem); margin-bottom: 8px; } .sec-list p, .who p, .access p { max-width: 30rem; font-size: 16px; color: var(--muted); }
+.sec-list { display: grid; gap: 40px 64px; } .sec-list h3, .who h3 { font-size: clamp(1.2rem, 1.1rem + .5vw, 1.5rem); margin-bottom: 8px; } .sec-list p, .who p { max-width: 30rem; font-size: 16px; color: var(--muted); }
 @media (min-width: 700px) { .sec-list { grid-template-columns: 1fr 1fr; } } @media (min-width: 1100px) { .sec-list { grid-template-columns: repeat(3, 1fr); } }
 .claim { margin-top: clamp(56px, 6vw, 96px); padding: clamp(24px, 4vw, 56px); border-radius: 24px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 16px 64px; } .claim h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.3rem); } .claim p { max-width: 39rem; }
 @media (min-width: 1000px) { .claim { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); } }
 #who { padding-top: 0; } .who { display: grid; gap: 40px 64px; } @media (min-width: 900px) { .who { grid-template-columns: repeat(3, 1fr); } }
-#access { padding-top: 0; } .access { display: grid; margin-bottom: 44px; row-gap: 40px; } .access h3 { margin-top: 26px; } .access .via-draw { animation: none; } .access li > :not(svg) { padding-right: 28px; }
-@media (max-width: 799px) { .access li { display: grid; grid-template-columns: 112px 1fr; column-gap: 20px; } .access li svg { grid-row: 1 / 3; } .access h3 { margin-top: 0; } }
-@media (min-width: 800px) { .access { grid-template-columns: repeat(3, 1fr); } }
 
 .faq { display: grid; gap: 48px 64px; border-top: 1px solid var(--line); } .faq .lp-h2 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.6rem); }
 .faq details { border-bottom: 1px solid var(--line); } .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 68px; padding: 14px 0; cursor: pointer; list-style: none; } .faq summary::-webkit-details-marker { display: none; }
