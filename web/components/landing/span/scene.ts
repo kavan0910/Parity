@@ -331,7 +331,9 @@ export function createSpan(canvas: HTMLCanvasElement, opts: { night?: boolean; f
     camera.up.set(0, 1, 0); if (camera.position.y > 100) camera.up.set(0, 0.2, -1).normalize();
     camera.fov = L(A.f, Z.f); camera.lookAt(look3);
     // the copy speaks from the sky, so the bridge stands a little lower
-    camera.setViewOffset(w, h, 0, -h * (opts.finale ? 0.2 : keys === WIDE ? 0.1 * ss(0.3, 1.2, b) : 0.09 * ss(4.85, 5.2, b)), w, h);
+    // on a short phone the copy takes a larger share of the screen, so it stands lower still: its top clears 232px in every chapter
+    const room = keys === WIDE ? 0 : Math.max(0, 232 / h - 0.36 + 0.06 * ss(2.8, 3.2, b) * (1 - ss(3.75, 4.1, b))) * ss(0.3, 1.2, b);
+    camera.setViewOffset(w, h, 0, -h * (opts.finale ? 0.2 : keys === WIDE ? 0.1 * ss(0.3, 1.2, b) : 0.09 * ss(4.85, 5.2, b) + room), w, h);
     camera.updateProjectionMatrix();
     wu.uTop!.value = top;
     return top;
