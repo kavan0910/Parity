@@ -113,6 +113,12 @@ html:not([data-stage]) .lp-bar { position: absolute; }   /* no script to make it
   .tally { left: 16px; right: 16px; max-width: none; bottom: calc(96px + 100lvh - 100svh); font-size: 13px; gap: 14px; } .tally b { font-size: 2rem; } .tally-pairs { bottom: calc(110px + 100lvh - 100svh); }
   .rail button span { display: none; } .rail button { min-height: 44px; padding: 0; } .rail i { bottom: 20px; } [data-stage="live"] .rail { padding: 0 8px; }
 }
+/* short phones: iPhones with Safari's bars showing leave 550 to 700px */
+@media (max-width: 599px) and (max-height: 700px) {
+  [data-stage="live"] .ch h3 { font-size: 1.625rem; max-width: none; } [data-stage="live"] .ch h3 br { display: none; }
+  [data-stage="live"] .hero-copy { padding-top: 84px; }
+}
+@media (max-width: 599px) and (max-height: 600px) { .tally-pairs { bottom: calc(78px + 100lvh - 100svh); } }
 @media (min-width: 640px) and (max-width: 899px) {
   [data-stage="live"] .tags { inset-inline: 32px; } .tally { left: 32px; right: 32px; } [data-stage="live"] .rail { width: calc(100% - 64px); }
 }
