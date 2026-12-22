@@ -30,6 +30,13 @@ npm run dev:mock      # the page needs no backend
 4 prove, overhead · 5 cut over, requests move across. `told(b)` in `scene.ts` gives the numbers the labels show, so the
 labels and the picture cannot disagree. Copy timing is `SHOW` in `Stage.tsx`; camera keys are `WIDE` and `TALL` in `scene.ts`.
 
+## Day and night
+
+The page follows the site theme (the system's, or the choice saved by the toggle in the bar). Light is the bay by day, dark is
+the same story by moonlight (`MOON` in `scene.ts`), with lamps that come on as each new span is built. On a theme change
+`Stage.tsx` rebuilds the scene in the new light before the next paint, or when it is next on screen. The closing scene
+(`finale`) is night in both themes. In stills mode CSS picks the day or `-dark` frame.
+
 ## Live or still
 
 `STAGE_BOOT` in `boot.ts` runs before first paint (from `app/layout.tsx`) and sets `data-stage` on `<html>`:
@@ -42,7 +49,8 @@ labels and the picture cannot disagree. Copy timing is `SHOW` in `Stage.tsx`; ca
 
 After changing the scene, capture the frames again: mount `createSpan(canvas)` on a temporary page, call `set(beat)` then
 `frame()`, and save a screenshot. Landscape is 1680 x 1050, portrait 774 x 1620, `share.jpg` 1200 x 630. Beats: fog 0,
-understand 1.5, approve 2.5, migrate 3.62, prove 4.7, cutover and share 5.9; night is `{ night: true }` at 5.9.
+understand 1.5, approve 2.5, migrate 3.62, prove 4.7, cutover and share 5.9; the `-dark` frames are the same beats with
+`{ night: true }`; `night` is `{ night: true, finale: true }` at 5.9. Every still is WebP, quality 80.
 
 ## Motion attributes
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Logo } from "@/components/Brand";
+import { Logo, ThemeToggle } from "@/components/Brand";
 import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/site";
 
 export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
@@ -9,7 +9,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro: st
       <div className="sky-band" aria-hidden="true" />
       <header className="shell flex h-20 items-center justify-between">
         <Logo />
-        <Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline">Back to home</Link>
+        <div className="flex items-center gap-3"><ThemeToggle /><Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline">Back to home</Link></div>
       </header>
       <main id="main" tabIndex={-1} className="shell grid gap-x-16 gap-y-10 pb-28 pt-12 outline-none sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,44rem)]">
         <div className="lg:sticky lg:top-16 lg:self-start">
