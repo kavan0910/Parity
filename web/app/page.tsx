@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, ChevronDown } from "lucide-react";
-import { Logo } from "@/components/Brand";
+import { Logo, ThemeToggle } from "@/components/Brand";
 import { Evidence } from "@/components/landing/Evidence";
 import { Motion } from "@/components/landing/Motion";
 import { NightBay, Stage } from "@/components/landing/Stage";
@@ -10,8 +10,6 @@ import { still, stillTall } from "@/components/landing/span/stills";
 import { CONTACT_EMAIL, FAQ, HOME_DESCRIPTION, HOME_TITLE, JOURNEY, PATHS, REPO_URL, STATIC_SITE, jsonLd } from "@/lib/site";
 import "./landing.css";
 
-/* This page is always the bay by day, so the browser bar stays light when the system is dark. */
-export const viewport: Viewport = { colorScheme: "light", themeColor: "#edf1f0" };
 export const metadata: Metadata = { title: { absolute: HOME_TITLE }, description: HOME_DESCRIPTION, alternates: { canonical: "/" } };
 
 /*
@@ -86,6 +84,9 @@ function Bay({ name, first, className = "" }: { name: keyof typeof still; first?
   );
 }
 
+/** The same frame by day and by night; the theme shows one, and the hidden one is not downloaded. */
+const Bays = ({ name, first, className = "" }: { name: "fog" | (typeof BEAT_STILLS)[number]; first?: boolean; className?: string }) => <><Bay name={name} first={first} className={`by-day ${className}`} /><Bay name={`${name}Dark`} className={`by-night ${className}`} /></>;
+
 /** Words that clear one after the other, like the bridge coming out of the fog. */
 const Words = ({ children, from = 0 }: { children: string; from?: number }) => children.split(" ").map((w, i) => <span key={i}>{i > 0 && " "}<span className="w" style={css({ "--w": from + i })}>{w}</span></span>);
 
@@ -100,14 +101,14 @@ function Section({ id, title, lead, children, className = "" }: { id: string; ti
 
 export default function Landing() {
   return (
-    <div className="lp day">
+    <div className="lp">
       {jsonLd().map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, "\\u003c") }} />)}
 
       <header className="lp-bar" data-over="scene">
         <div className="shell">
           <Logo />
           <nav aria-label="Primary">{NAV.map(([h, l]) => <a key={h} href={h}>{l}</a>)}</nav>
-          <div className="lp-act"><Cta className="lp-btn small" /></div>
+          <div className="lp-act"><ThemeToggle /><Cta className="lp-btn small" /></div>
         </div>
       </header>
 
@@ -116,7 +117,7 @@ export default function Landing() {
           <span id="how" className="how" />
           <div className="pin">
             <div className="hero" data-hero>
-              <Bay name="fog" first />
+              <Bays name="fog" first />
               <Stage />
               <div className="shell hero-copy">
                 <h1 id="hero-h" className="display"><span><Words>Migrate legacy apps.</Words></span>{" "}<span><Words from={3}>Prove parity.</Words></span></h1>
@@ -134,7 +135,7 @@ export default function Landing() {
             <ol className="chapters">
               {JOURNEY.map((s, i) => (
                 <li key={s.t} data-ch={i} className="ch">
-                  <Bay name={BEAT_STILLS[i]!} className="ch-still" />
+                  <Bays name={BEAT_STILLS[i]!} className="ch-still" />
                   <div className="shell ch-copy">
                     <h3 className="display">{TITLES[i]}</h3>
                     <div><p className="ch-lead">{s.d}</p><p>{STEP_MORE[i]}</p><p className="ch-where">Step {i + 1} of 5. {s.where === "app" ? "Runs in the web app." : "Runs in the command-line tool."}</p></div>

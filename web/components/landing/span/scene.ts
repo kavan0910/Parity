@@ -64,6 +64,8 @@ const NIGHT = {
   zenith: "#071318", horizon: "#1b3a42", glow: "#4a4038", sun: new THREE.Vector3(-0.7, 0.16, -0.6), hemiSky: "#6f98a5", hemiGround: "#0b1a1e",
   sunColor: "#a9c9d6", sunI: 2.7, hemiI: 1.5, water: "#0a1d22", bead: "#ffe9cf", beadGlow: 2.6,
 };
+/** The story at night: moonlight instead of the finale's last warmth, so the stone stays grey and the "=" reads from above. */
+const MOON: typeof NIGHT = { ...NIGHT, glow: "#2c5663", horizon: "#1a3840", sunColor: "#dbe4e4", sunI: 4.6, hemiSky: "#8aa9b1", hemiI: 1.6 };
 
 function masonry() {
   const w = 1024, h = 512, c = document.createElement("canvas"), b = document.createElement("canvas");
@@ -97,8 +99,9 @@ interface Piece { m: THREE.Matrix4; order: number; p: THREE.Vector3; q: THREE.Qu
 
 export interface SpanScene { set(b: number): void; pointer(x: number, y: number): void; resize(): void; start(): void; stop(): void; frame(t?: number): void; project(at: [number, number, number]): { x: number; y: number }; dispose(): void }
 
-export function createSpan(canvas: HTMLCanvasElement, opts: { night?: boolean; dpr?: number; onFrame?: () => void } = {}): SpanScene {
-  const look = opts.night ? NIGHT : DAY;
+/** `night` is the light (the dark theme). `finale` is the closing picture: everything built, all traffic on the new deck. */
+export function createSpan(canvas: HTMLCanvasElement, opts: { night?: boolean; finale?: boolean; dpr?: number; onFrame?: () => void } = {}): SpanScene {
+  const look = opts.night ? (opts.finale ? NIGHT : MOON) : DAY;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
@@ -118,8 +121,9 @@ export function createSpan(canvas: HTMLCanvasElement, opts: { night?: boolean; d
   Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 24, bottom: -24, near: 1, far: 110 });
   scene.add(sun);
   if (!opts.night) { const rim = new THREE.DirectionalLight(look.glow, 1.1); rim.position.set(30, 14, -30); scene.add(rim); }
-  // at night lamps under the arches warm the water and the ribs
-  else for (let i = 0; i < SPANS; i++) for (const z of [ZO, ZN]) { const l = new THREE.PointLight(z === ZN ? "#ffb27a" : "#ffd9ae", z === ZN ? 90 : 60, 22, 1.8); l.position.set(X0 + PITCH * (i + 0.5), 1.6, z); scene.add(l); }
+  // at night lamps under the arches warm the water and the ribs; those of the new span come on as it is built (see build)
+  const lamps: THREE.PointLight[] = [];
+  if (opts.night) for (let i = 0; i < SPANS; i++) for (const z of [ZO, ZN]) { const l = new THREE.PointLight(z === ZN ? "#ffb27a" : "#ffd9ae", z === ZN ? 90 : 60, 22, 1.8); l.position.set(X0 + PITCH * (i + 0.5), 1.6, z); scene.add(l); if (z === ZN) lamps.push(l); }
 
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: U,
@@ -153,8 +157,8 @@ export function createSpan(canvas: HTMLCanvasElement, opts: { night?: boolean; d
 
   /* ---- the old viaduct: one masonry wall with five arches, a ring of voussoirs round each, piers and a parapet ---- */
   const [mapTex, bumpTex] = masonry();
-  const stone = air(new THREE.MeshStandardMaterial({ map: mapTex, bumpMap: bumpTex, bumpScale: 2.2, roughness: 0.96, color: opts.night ? "#aab8b8" : "#ffffff" }), 0.45) as THREE.MeshStandardMaterial;
-  const plain = air(new THREE.MeshStandardMaterial({ color: opts.night ? "#6f7d7d" : "#8d9896", roughness: 0.95, bumpMap: bumpTex, bumpScale: 1.4 }), 0.45) as THREE.MeshStandardMaterial;
+  const stone = air(new THREE.MeshStandardMaterial({ map: mapTex, bumpMap: bumpTex, bumpScale: 2.2, roughness: 0.96, color: opts.night && opts.finale ? "#aab8b8" : "#ffffff" }), 0.45) as THREE.MeshStandardMaterial;
+  const plain = air(new THREE.MeshStandardMaterial({ color: opts.night && opts.finale ? "#6f7d7d" : "#8d9896", roughness: 0.95, bumpMap: bumpTex, bumpScale: 1.4 }), 0.45) as THREE.MeshStandardMaterial;
   const old = new THREE.Group(); old.position.z = ZO; scene.add(old);
   const wall = new THREE.Shape();
   wall.moveTo(X0, -1); wall.lineTo(X0 + LEN, -1); wall.lineTo(X0 + LEN, DECK); wall.lineTo(X0, DECK); wall.closePath();
@@ -194,7 +198,7 @@ export function createSpan(canvas: HTMLCanvasElement, opts: { night?: boolean; d
   inst(box, plain, blocks, old);
 
   /* ---- the new viaduct: ribs, columns, deck, rail. Each piece knows its place in the build ---- */
-  const paint = air(new THREE.MeshStandardMaterial({ color: "#f4481a", roughness: 0.42, metalness: 0.05 }), 0.12, opts.night ? 1 : 0.4) as THREE.MeshStandardMaterial;
+  const paint = air(new THREE.MeshStandardMaterial({ color: "#f4481a", roughness: 0.42, metalness: 0.05 }), 0.12, opts.finale ? 1 : 0.4) as THREE.MeshStandardMaterial;
   const pieces: Piece[] = [];
   const put = (m: THREE.Matrix4, order: number, from: number) => { const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); m.decompose(p, q, s); pieces.push({ m, order, p, q, s, from }); };
   const SEG = 18, rib = W / 2 - 0.55, RM = R + 0.3;
@@ -296,6 +300,7 @@ export function createSpan(canvas: HTMLCanvasElement, opts: { night?: boolean; d
       newMesh.setMatrixAt(i, m4.compose(v3, p.q, sc));
     });
     newMesh.instanceMatrix.needsUpdate = true; newMesh.visible = q > 0;
+    lamps.forEach((l, i) => { l.intensity = 90 * ss(0.7, 1.1, head - i); });
   };
   const GAP = LEN / CASES;
   const requests = (dt: number) => {
@@ -307,8 +312,8 @@ export function createSpan(canvas: HTMLCanvasElement, opts: { night?: boolean; d
       const u = ((((i + 0.5) * GAP + flow) % LEN) + LEN) % LEN, x = X0 + u, end = Math.min(ss(0, 1.1, u), ss(0, 1.1, LEN - u));
       const group = Math.floor((i / CASES) * SPANS), hop = ss(0, 1, over - group);
       const y = DECK + 0.46, zz = ZO + (ZN - ZO) * hop;
-      beads.setMatrixAt(i, m4.compose(v3.set(x, y + Math.sin(hop * Math.PI) * 4.2, zz), I, sc.setScalar(opts.night ? 0 : end)));
-      const slot = Math.min(CASES - 1, Math.floor(u / GAP)), on = opts.night ? 1 : ss(0, 1.4, q - slot) * (1 - ss(4.86, 5.02, b));
+      beads.setMatrixAt(i, m4.compose(v3.set(x, y + Math.sin(hop * Math.PI) * 4.2, zz), I, sc.setScalar(opts.finale ? 0 : end)));
+      const slot = Math.min(CASES - 1, Math.floor(u / GAP)), on = opts.finale ? 1 : ss(0, 1.4, q - slot) * (1 - ss(4.86, 5.02, b));
       beads.setMatrixAt(CASES + i, m4.compose(v3.set(x, y + (1 - on) * 2.2, ZN), I, sc.setScalar(on * end)));
     }
     beads.instanceMatrix.needsUpdate = true;
@@ -326,21 +331,21 @@ export function createSpan(canvas: HTMLCanvasElement, opts: { night?: boolean; d
     camera.up.set(0, 1, 0); if (camera.position.y > 100) camera.up.set(0, 0.2, -1).normalize();
     camera.fov = L(A.f, Z.f); camera.lookAt(look3);
     // the copy speaks from the sky, so the bridge stands a little lower
-    camera.setViewOffset(w, h, 0, -h * (opts.night ? 0.2 : keys === WIDE ? 0.1 * ss(0.3, 1.2, b) : 0.09 * ss(4.85, 5.2, b)), w, h);
+    camera.setViewOffset(w, h, 0, -h * (opts.finale ? 0.2 : keys === WIDE ? 0.1 * ss(0.3, 1.2, b) : 0.09 * ss(4.85, 5.2, b)), w, h);
     camera.updateProjectionMatrix();
     wu.uTop!.value = top;
     return top;
   };
   const weather = (top: number) => {
     const lift = ss(0.35, 1.35, b), clear = ss(4.9, 5.6, b);
-    U.uDensity.value = (opts.night ? 0.006 : 0.0105 - 0.0084 * lift - 0.0008 * clear) * (1 - 0.94 * top);
-    U.uBank.value = (opts.night ? 0.008 : 0.03 * (1 - lift) + 0.0035 * (1 - clear)) * (1 - top);
-    bankU.uAlpha.value = (opts.night ? 0.5 : 0.9 * (1 - lift) + 0.16 * (1 - clear * 0.6)) * (1 - ss(0, 0.35, top));
+    U.uDensity.value = (opts.finale ? 0.006 : 0.0105 - 0.0084 * lift - 0.0008 * clear) * (1 - 0.94 * top);
+    U.uBank.value = (opts.finale ? 0.008 : 0.03 * (1 - lift) + 0.0035 * (1 - clear)) * (1 - top);
+    bankU.uAlpha.value = (opts.finale ? 0.5 : 0.9 * (1 - lift) + 0.16 * (1 - clear * 0.6)) * (1 - ss(0, 0.35, top));
   };
   const frame = (t = 0, dt = 0) => {
     U.uTime.value = t;
     sx += (px - sx) * (dt ? Math.min(1, dt * 3.2) : 1); sy += (py - sy) * (dt ? Math.min(1, dt * 3.2) : 1);
-    build(opts.night ? 1 : clamp((b - 2.86) / 1.0)); weather(aim()); requests(dt);
+    build(opts.finale ? 1 : clamp((b - 2.86) / 1.0)); weather(aim()); requests(dt);
     renderer.render(scene, camera); opts.onFrame?.();
   };
   const loop = (now: number) => {
