@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ export default function Terms() {
       </section>
       <section>
         <h2>Privacy</h2>
-        <p>How your data is handled is described on the <a className="underline" href="/privacy">privacy page</a>.</p>
+        <p>How your data is handled is described on the <Link className="underline" href="/privacy">privacy page</Link>.</p>
       </section>
     </LegalPage>
   );

@@ -3,6 +3,9 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3
 export const SITE_NAME = "Parity";
 /** Optional public contact address. When unset, no mailto links are rendered. */
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
+/** Static showcase build (GitHub Pages): no app routes exist, so calls to action point to the repository. */
+export const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
+export const REPO_URL = "https://github.com/kavan0910/Parity";
 export const LEGAL_UPDATED = "2026-11-15";
 
 // <title> <= 60 characters, description <= 160.
@@ -44,6 +47,15 @@ export const STEPS = [
   { name: "Migrate slice by slice", text: "Plan ordered slices and generate the new app in a Docker sandbox. The model returns structured edits and never gets a shell." },
   { name: "Prove it behaves the same", text: "Record the running legacy app's answers, then run the same cases against the new app and list every difference." },
   { name: "Cut over", text: "Route traffic to the new app one approved slice at a time, with a cut-over plan that needs its own approval." },
+] as const;
+
+/** The same five steps in the short form the page and the app show. `where`: "app" runs in the hosted app, "cli" in the command-line tool. */
+export const JOURNEY = [
+  { t: "Understand", d: "Read the legacy app. Every claim cites a file and a line.", where: "app" },
+  { t: "Approve", d: "You sign off the map and decide, per quirk, to keep or fix it.", where: "cli" },
+  { t: "Migrate", d: "Generate the new app slice by slice, in a sandbox.", where: "cli" },
+  { t: "Prove", d: "Compare it with the running legacy app, case by case.", where: "cli" },
+  { t: "Cut over", d: "Move traffic slice by slice, with a plan you approve.", where: "cli" },
 ] as const;
 
 export const FAQ = [

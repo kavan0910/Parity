@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
-import "@fontsource-variable/inter/opsz.css";
+import { STAGE_BOOT } from "@/components/landing/boot";
 import "./globals.css";
+import { mono, sans } from "./fonts";
 import { Providers } from "@/components/Providers";
 import { HOME_DESCRIPTION, HOME_TITLE, KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -23,16 +22,17 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = {
   colorScheme: "light dark",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f5f3ec" }, { media: "(prefers-color-scheme: dark)", color: "#0a0a08" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#edf1f0" }, { media: "(prefers-color-scheme: dark)", color: "#0c1c20" }],
 };
 
-const themeScript = `try{var t=localStorage.getItem('ma-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
+// Sets the resolved theme before first paint: the saved choice, else the system's, and follows the system while nothing is saved.
+const themeScript = `(function(){var d=document.documentElement,q=matchMedia('(prefers-color-scheme: dark)');function s(){var t=null;try{t=localStorage.getItem('ma-theme')}catch(e){}d.setAttribute('data-theme',t==='light'||t==='dark'?t:q.matches?'dark':'light')}s();q.addEventListener('change',s)})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + STAGE_BOOT }} />
       </head>
       <body>
         <a href="#main" className="skip-link">Skip to content</a>

@@ -16,10 +16,11 @@ export function Markdown({ source, projectId }: { source: string; projectId: str
     strong: ({ children }) => {
       const t = textOf(children).trim();
       return NODE_ID.test(t)
-        ? <Link href={`/projects/${projectId}/graph?node=${t}`} className="font-mono text-[0.9em] font-semibold !no-underline rounded bg-accent-soft px-1 text-accent hover:underline">{t}</Link>
+        ? <Link href={`/projects/${projectId}/graph?node=${t}`} className="rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] font-semibold !text-ink !no-underline transition-colors hover:bg-span hover:!text-span-ink">{t}</Link>
         : <strong>{children}</strong>;
     },
     a: ({ href, children }) => /^https?:\/\//.test(href ?? "") ? <a href={href} rel="noopener noreferrer" target="_blank">{children}</a> : <a href={href}>{children}</a>,
+    pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
     table: ({ children }) => <div className="overflow-x-auto"><table>{children}</table></div>,
   };
   return (

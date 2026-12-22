@@ -4,14 +4,14 @@
 - Pages: landing (describes the whole product: understand and approve, then migrate with proof as a CLI beta; the hosted app runs Phase 1 only), sign up, log in, dashboard (projects), new project (git URL or archive upload, client validation, retry-safe), project overview
   (estimate with allowed/denied reason, budget cap, model profile, incremental, start run, live SSE progress with spend/stages/log/cancel,
   run history), understanding document (rendered markdown, contents, node-id links into the graph, export md/json/html), graph explorer
-  (server-side search and type filter, version select, virtualised paged list, canvas graph with pan/zoom/focus, node detail with evidence quotes,
+  (server-side search and type filter, version select, virtualised paged list, canvas graph with pan/zoom/pinch and a camera that follows the selection, node detail with evidence quotes,
   derived confidence, relationships, related findings, comments, version diff), findings review (4 resolutions, note, discussion thread),
   usage and plan (totals, daily spend, per-run table, entitlements, explicit "Billing not enabled yet"), members (add/remove, roles, audit log),
   project settings (rename, delete with typed project name).
 - Loading, empty and error states on every data view; light/dark (system + toggle); keyboard operable; skip link; reduced-motion; phone to wide desktop.
 - `lib/api.ts` typed client; fetch-based SSE (EventSource cannot send Authorization); mock server implementing the same endpoints with SSRF-style
   source validation, entitlement-based estimate denial, run simulation, versions and diffs.
-- 45 unit tests (API client, SSE parser, token store, graph filter/layout, run reducer, validation, mock contract, key components).
+- 46 unit tests (API client, SSE parser, token store, graph filter/layout, run reducer, validation, mock contract, key components).
 
 ## Not built
 - Playwright e2e (visual checks were done manually with headless Chromium).
@@ -35,7 +35,7 @@
 - Graph view caps at 400 nodes (O(n^2) layout on the main thread, ~100 ms). Beyond that needs server-side sampling or a worker/WebGL renderer.
 - Without httpOnly cookies, a reload requires login again unless session persistence is enabled.
 - Node counts per type for the filter chips are not available from the contract; chips show no counts.
-- Fonts: Geist (bundled by the `geist` package) and Instrument Serif (`@fontsource`), both self-hosted; no network fetch at build.
+- Fonts: Mona Sans and Martian Mono (both with a width axis) through `next/font/google`: downloaded at build time, served from this site, no request to Google at runtime. A build therefore needs network access unless `.next/cache` already has them.
 - TypeScript is pinned at 5.9.3 and ESLint at 9.x for compatibility with eslint-config-next 16; newer majors were not tried.
 
 ## Invitations (pentest 2026-11-09, F7)

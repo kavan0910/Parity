@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
+import { forgetProjects } from "./projectCache";
 import { tokenStore } from "./token";
 import type { User, Workspace } from "./types";
 
@@ -45,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loadSession().catch(() => { tokenStore.set(null); setStatus("anon"); });
   }, [loadSession]);
 
-  useEffect(() => tokenStore.subscribe((t) => { if (!t && process.env.NEXT_PUBLIC_AUTH_COOKIE !== "1") { setUser(null); setStatus("anon"); } }), []);
+  useEffect(() => tokenStore.subscribe((t) => { if (!t && process.env.NEXT_PUBLIC_AUTH_COOKIE !== "1") { forgetProjects(); setUser(null); setStatus("anon"); } }), []);
 
   const finish = useCallback(async (token: string | undefined) => {
     if (token) tokenStore.set(token);
@@ -58,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     selectWorkspace: (id) => { setWid(id); try { localStorage.setItem(WS_KEY, id); } catch { /* ignore */ } },
     login: async (email, password) => { const r = await api.auth.login(email, password); await finish(r.access_token); },
     signup: async (email, password, name) => { const r = await api.auth.signup(email, password, name); await finish(r.access_token); },
-    logout: () => { tokenStore.set(null); setUser(null); setWorkspaces([]); setWid(null); setStatus("anon"); },
+    logout: () => { tokenStore.set(null); forgetProjects(); setUser(null); setWorkspaces([]); setWid(null); setStatus("anon"); },
     refreshWorkspaces: async () => { const ws = await api.workspaces.list(); setWorkspaces(ws.items); },
   }), [status, user, workspaces, wid, finish]);
 

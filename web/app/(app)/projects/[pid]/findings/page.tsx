@@ -1,11 +1,16 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { FileRef } from "@/components/Figure";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, ChevronRight, CodeXml, FileText } from "lucide-react";
 import { api } from "@/lib/api";
 import { errorMessage, useQuery } from "@/lib/hooks";
 import { relTime } from "@/lib/format";
 import type { Finding, ResolutionStatus } from "@/lib/types";
-import { Button, Card, EmptyState, ErrorState, LoadingBlock, Notice, SeverityTag, Textarea, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorState, LoadingBlock, SeverityTag, Textarea, at, cx } from "@/components/ui";
+import { Choice } from "@/components/Choice";
+import { SPRING, Segmented } from "@/components/Segmented";
 import { useProject } from "@/components/ProjectContext";
 import { useToast } from "@/components/Toast";
 
@@ -15,6 +20,8 @@ const ANSWERS: Array<{ id: ResolutionStatus; label: string; hint: string }> = [
   { id: "dismissed", label: "Not a real problem", hint: "Closes the finding" },
   { id: "needs_reanalysis", label: "Look again", hint: "Queues a re-analysis" },
 ];
+/** A quote from the documentation or from the code, told apart by its file name. */
+const isDoc = (source: string) => /\.(md|mdx|rst|txt|adoc|html?|pdf|docx?)\b/i.test(source) || /^docs?\//i.test(source);
 const LABEL: Record<string, string> = Object.fromEntries(ANSWERS.map((a) => [a.id, a.label]));
 
 function FindingCard({ f, projectId, onChanged }: { f: Finding; projectId: string; onChanged: (f: Finding) => void }) {
@@ -23,6 +30,7 @@ function FindingCard({ f, projectId, onChanged }: { f: Finding; projectId: strin
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState("");
+  const [changing, setChanging] = useState(false);
   const comments = useQuery(() => api.review.comments(projectId, f.id), [projectId, f.id]);
   const res = f.resolution && f.resolution.status !== "open" ? f.resolution : null;
 
@@ -33,7 +41,7 @@ function FindingCard({ f, projectId, onChanged }: { f: Finding; projectId: strin
     try {
       const out = await api.review.resolve(projectId, f.id, status, note);
       onChanged({ ...f, resolution: out.resolution });
-      setStatus(null); setNote("");
+      setStatus(null); setNote(""); setChanging(false);
       toast(status === "needs_reanalysis" || status === "accepted_doc" ? "Saved. A re-analysis run was queued; follow it on the Overview tab." : "Saved");
     } catch (err) {
       toast(errorMessage(err), "error");
@@ -48,64 +56,74 @@ function FindingCard({ f, projectId, onChanged }: { f: Finding; projectId: strin
   }
 
   return (
-    <Card id={f.id} className="scroll-mt-24 p-5 sm:p-6 target:border-accent">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="min-w-0 flex-1 text-lg font-semibold leading-snug">{f.title}</h2>
-        <div className="flex items-center gap-2"><SeverityTag severity={f.severity} />{res && <span className="inline-flex items-center gap-1.5 text-sm text-ok"><span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{LABEL[res.status] ?? res.status}</span>}</div>
-      </div>
-      {f.detail && <p className="mt-2 max-w-prose text-muted">{f.detail}</p>}
-
-      {f.quotes.length > 0 && (
-        <div className={cx("mt-4 grid gap-3", f.quotes.length > 1 && "md:grid-cols-2")}>
-          {f.quotes.slice(0, 4).map((q, i) => (
-            <figure key={i} className="quote overflow-hidden">
-              <figcaption className="break-all border-b border-line px-3 py-1.5 font-mono text-xs text-accent">{q.source}</figcaption>
-              <pre className="m-0 px-3 py-2">{q.text}</pre>
-            </figure>
-          ))}
+    <article id={f.id} aria-labelledby={`${f.id}-h`} className={cx("card scroll-mt-28 overflow-hidden !rounded-[24px] target:border-ink", res && !changing && "!bg-transparent")}>
+      <div className="p-5 sm:p-8">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <SeverityTag severity={f.severity} />
+          {res && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ok"><motion.span initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={SPRING}><Check size={16} strokeWidth={2.8} aria-hidden /></motion.span>{LABEL[res.status] ?? res.status}</span>}
         </div>
-      )}
-      {f.item_ids.length > 0 && (
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">Related:
-          {f.item_ids.map((id) => <Link key={id} href={`/projects/${projectId}/graph?node=${id}`} className="rounded bg-accent-soft px-1.5 py-0.5 font-mono text-xs text-accent hover:underline">{id}</Link>)}
-        </p>
-      )}
+        <h2 id={`${f.id}-h`} className="title mt-3 max-w-3xl text-balance text-[clamp(1.2rem,1.05rem+.6vw,1.6rem)]">{f.title}</h2>
+        {f.detail && <p className="mt-2 max-w-prose text-pretty text-muted">{f.detail}</p>}
 
-      {res && (
-        <div className="mt-4"><Notice tone="ok" title={`Resolved: ${LABEL[res.status] ?? res.status}`}>{res.note || "No note."}<span className="mt-1 block text-xs text-muted">{res.author ?? "someone"} · {relTime(res.created_at ?? res.at)}</span></Notice></div>
-      )}
-
-      <form onSubmit={resolve} className="mt-5 space-y-3 border-t border-line pt-4">
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium">{res ? "Change the answer" : "Your answer"}</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {ANSWERS.map((a) => (
-              <label key={a.id} className={cx("cursor-pointer rounded-lg border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent", status === a.id ? "border-accent bg-accent-soft" : "border-line-strong hover:bg-surface-2")}>
-                <input type="radio" name={`ans-${f.id}`} value={a.id} checked={status === a.id} onChange={() => setStatus(a.id)} className="sr-only" />
-                <span className="block text-sm font-medium">{a.label}</span><span className="block text-xs text-muted">{a.hint}</span>
-              </label>
-            ))}
+        {f.quotes.length > 0 && (
+          <div className={cx("mt-6 grid gap-3", f.quotes.length > 1 && "md:grid-cols-2")}>
+            {f.quotes.slice(0, 4).map((q, i) => {
+              const doc = isDoc(q.source);
+              return (
+                <figure key={i} className="quote">
+                  <figcaption className="border-b border-line px-4 py-2.5"><span className="flex items-center gap-2 text-sm font-semibold">{doc ? <FileText size={15} aria-hidden /> : <CodeXml size={15} aria-hidden />}{doc ? "The document says" : "The code says"}</span><span className="mt-0.5 block [overflow-wrap:anywhere] font-mono text-xs text-muted"><FileRef value={q.source} /></span></figcaption>
+                  <pre className="m-0 px-4 py-3">{q.text}</pre>
+                </figure>
+              );
+            })}
           </div>
-        </fieldset>
-        <div>
-          <label htmlFor={`note-${f.id}`} className="mb-1 block text-sm font-medium">Note (optional)</label>
-          <Textarea id={`note-${f.id}`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={5000} placeholder="Why? This is recorded with your name." className="min-h-16" />
-        </div>
-        <Button type="submit" variant="primary" disabled={!status} loading={busy}>Save answer</Button>
-      </form>
+        )}
+        {f.item_ids.length > 0 && (
+          <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">On the map:
+            {f.item_ids.map((id) => <Link key={id} href={`/projects/${projectId}/graph?node=${id}`} className="press inline-flex min-h-8 items-center rounded-[8px] bg-surface-2 px-2 font-mono text-xs font-medium text-ink hover:bg-span hover:text-span-ink">{id}</Link>)}
+          </p>
+        )}
+        {res && !changing && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
+            <p>{res.note || "No note."} <span className="text-muted">{res.author ?? "someone"}, {relTime(res.created_at ?? res.at)}</span></p>
+            <Button onClick={() => setChanging(true)}>Change the answer</Button>
+          </div>
+        )}
+      </div>
 
-      <details className="mt-5">
-        <summary className="cursor-pointer text-sm font-medium">Discussion ({comments.data?.total ?? 0})</summary>
-        <ul className="mt-3 space-y-2">
-          {comments.data?.items.map((c) => <li key={c.id} className="rounded-lg bg-surface-2 p-3 text-sm"><p>{c.text}</p><p className="mt-1 text-xs text-muted">{c.author} · {relTime(c.created_at)}</p></li>)}
-        </ul>
-        <form onSubmit={comment} className="mt-3 space-y-2">
-          <label htmlFor={`c-${f.id}`} className="sr-only">Comment on {f.title}</label>
-          <Textarea id={`c-${f.id}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={5000} placeholder="Comment for your team" className="min-h-16" />
-          <Button type="submit" disabled={!text.trim()}>Comment</Button>
+      {(!res || changing) && (
+        <form onSubmit={resolve} className="border-t border-line bg-surface-2/50 p-5 sm:p-8">
+          <Choice name={`ans-${f.id}`} legend={res ? "Change the answer" : "Which one is right?"} options={ANSWERS} value={status} onChange={setStatus} className="sm:grid-cols-2 xl:grid-cols-4" />
+          <AnimatePresence initial={false}>
+            {status && (
+              <motion.div key="note" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={SPRING} className="-mx-1 overflow-hidden px-1">
+                <div className="flex flex-col gap-3 pb-1 pt-4 sm:flex-row sm:items-end">
+                  <div className="flex-1">
+                    <label htmlFor={`note-${f.id}`} className="mb-2 block text-sm font-semibold">Note (optional)</label>
+                    <Textarea id={`note-${f.id}`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={5000} placeholder="Why? This is recorded with your name." className="!min-h-11" rows={1} />
+                  </div>
+                  <Button type="submit" variant="primary" loading={busy} className="sm:mb-1.5">Save answer</Button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </form>
+      )}
+
+      <details className="group border-t border-line">
+        <summary className="flex min-h-13 cursor-pointer list-none items-center gap-2 px-5 text-sm font-semibold hover:bg-surface-2 sm:px-8"><ChevronRight size={16} className="transition-transform group-open:rotate-90" aria-hidden />Discussion <span className="tnum font-normal text-muted">{comments.data?.total ?? 0}</span></summary>
+        <div className="px-5 pb-6 sm:px-8">
+          <ul className="space-y-2">
+            {comments.data?.items.map((c) => <li key={c.id} className="rise rounded-[13px] bg-surface-2 p-4 text-sm"><p>{c.text}</p><p className="mt-1 text-[13px] text-muted">{c.author}, {relTime(c.created_at)}</p></li>)}
+          </ul>
+          <form onSubmit={comment} className="mt-3 space-y-3">
+            <label htmlFor={`c-${f.id}`} className="sr-only">Comment on {f.title}</label>
+            <Textarea id={`c-${f.id}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={5000} placeholder="Comment for your team" className="min-h-16" />
+            <Button type="submit" disabled={!text.trim()}>Comment</Button>
+          </form>
+        </div>
       </details>
-    </Card>
+    </article>
   );
 }
 
@@ -113,6 +131,16 @@ export default function FindingsPage() {
   const { project, reload } = useProject();
   const q = useQuery(() => api.review.findings(project.id), [project.id]);
   const [show, setShow] = useState<"open" | "all">("open");
+
+  // a link from the graph names one finding: show it, answered or not, once the list is there
+  const ready = !!q.data;
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!ready || !id) return;
+    if (!document.getElementById(id)) setShow("all"); // eslint-disable-line react-hooks/set-state-in-effect
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 80);
+    return () => clearTimeout(t);
+  }, [ready]);
 
   if (q.loading && !q.data) return <LoadingBlock label="Loading findings" rows={3} />;
   if (q.error) return <ErrorState error={q.error} onRetry={q.reload} title="Could not load findings" />;
@@ -125,19 +153,26 @@ export default function FindingsPage() {
   const list = all.filter((f) => show === "all" || isOpen(f)).sort((a, b) => order[a.severity] - order[b.severity]);
   const open = all.filter(isOpen).length;
 
+  const answered = all.length - open;
+
   return (
-    <div className="max-w-4xl">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted"><span className="font-semibold text-ink tnum">{open}</span> of {all.length} open</p>
-        <div role="group" aria-label="Show" className="inline-flex rounded-lg border border-line-strong bg-surface p-1">
-          {(["open", "all"] as const).map((s) => <button key={s} type="button" aria-pressed={show === s} onClick={() => setShow(s)} className={cx("rounded-md px-3 py-1.5 text-sm font-medium", show === s ? "bg-ink text-bg" : "text-muted hover:text-ink")}>{s === "open" ? "Open" : "All"}</button>)}
+    <div>
+      <title>{`Findings · ${project.name} · Parity`}</title>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div className="min-w-0 flex-1 basis-72">
+          <p className="tnum font-semibold">{open === 0 ? "Every finding is answered" : `${open} of ${all.length} open`}</p>
+          {all.length <= 40 && <div className="mt-2 flex max-w-md gap-1" aria-hidden="true">{all.map((_, i) => <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2"><span className="block h-full origin-left rounded-full bg-ok transition-transform duration-500 ease-[var(--ease)]" style={{ transform: `scaleX(${i < answered ? 1 : 0})` }} /></span>)}</div>}
         </div>
+        <Segmented label="Show" value={show} onChange={setShow} options={[{ id: "open", label: "Open" }, { id: "all", label: "All" }]} />
       </div>
-      {list.length === 0 ? <EmptyState title="All done">You answered every finding. Start a re-analysis from the Overview tab to refresh the document.</EmptyState> : (
-        <div className="space-y-5">
-          {list.map((f) => <FindingCard key={f.id} f={f} projectId={project.id} onChanged={(u) => { q.setData((d) => d && { ...d, items: d.items.map((x) => (x.id === u.id ? u : x)) }); reload(); }} />)}
-        </div>
-      )}
+      <AnimatePresence mode="popLayout" initial={false}>
+        {list.length === 0 && <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}><EmptyState title="All done">You answered every finding. Start a re-analysis from the Overview tab to refresh the document.</EmptyState></motion.div>}
+        {list.map((f, i) => (
+          <motion.div key={f.id} layout="position" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 90, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }} transition={SPRING} className="mb-5">
+            <div className="rise" style={at(i)}><FindingCard f={f} projectId={project.id} onChanged={(u) => { q.setData((d) => d && { ...d, items: d.items.map((x) => (x.id === u.id ? u : x)) }); reload(); }} /></div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </div>
   );
 }
