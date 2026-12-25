@@ -70,9 +70,11 @@ def test_offline_loop_reaches_awaiting_human(proj):
     # build in the mirror phase, unit tests offline, both on a workspace copy (never target_code/ itself)
     assert [(j.phase, j.network) for j in fb.jobs] == [("build", "mirror"), ("test", "none")]
     assert all(m.source.startswith("runs/") for j in fb.jobs for m in j.mounts)
-    # git: one agent commit + tag per iteration
-    log = git(proj, "log", "--format=%an <%ae>|%s")
-    assert log.splitlines()[0].startswith("parity <agent@localhost>|" + sid)
+    # git: one agent commit + tag per iteration, then the agent map commit that closes the generate run
+    log = git(proj, "log", "--format=%an <%ae>|%s").splitlines()
+    assert log[0].startswith("parity <agent@localhost>|agent map: ")
+    assert log[1].startswith("parity <agent@localhost>|" + sid)
+    assert (Phase2Layout(proj).target_code / ".agent" / "index.toon").exists()
     assert f"slice/{sid}/iter-1" in git(proj, "tag")
     assert git(proj, "config", "core.hooksPath").strip() == "/dev/null"
     # audit: spans per step tagged with the slice, model calls attributed to the slice

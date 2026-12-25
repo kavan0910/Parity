@@ -221,6 +221,8 @@ def run_extract(proj: Project) -> Inventory:
     write_config(config, proj.facts)
     inv = build_inventory(proj, ast, manifests, config)
     proj.inventory_path.write_text(inv.model_dump_json(indent=2))
+    from . import agentmap  # first meeting with the service: index it for later model runs (best effort)
+    agentmap.hook("legacy", agentmap.build_legacy, proj, ast=ast)
     return inv
 
 

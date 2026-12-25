@@ -5,6 +5,18 @@ The version lives in `pyproject.toml` only.
 
 
 
+## Unreleased: agent map
+
+- New `parity map build|find|note|show`: a token-cheap index of a service for coding agents, in TOON, plus
+  checkpoints (answers already found, with a hash of the lines they point at so changed code is flagged stale).
+- Built automatically after `extract` (legacy, `facts/agentmap/`), seeded with evidenced business rules after
+  `analyze`, and after `generate` (`target_code/.agent/` + `AGENTS.md` section, its own agent commit, excluded from
+  slice diffs). Optional graphify code graph (`.[agentmap]` extra) for chapters, hubs and class usage; it runs on a
+  temporary copy without API keys. The automatic builds start no other program (the offline pipeline's
+  no-subprocess guarantee), so they run graphify only with `PARITY_GRAPHIFY=1`; `parity map build` uses it when
+  installed. `PARITY_AGENTMAP=0` disables the automatic builds.
+- Map lookups never read outside the mapped folder, even when a repository ships its own checkpoints.
+
 ## Unreleased: landing page redesign
 
 - Web landing page restyled to a dark "lime aurora" look, inspired by a reference design video: flowing neon ribbons on a

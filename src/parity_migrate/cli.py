@@ -316,6 +316,7 @@ def approve(project: Path, approved_by: str, note: str) -> None:
 
 
 from .migrate.cli import register as _register_phase2; _register_phase2(main)  # noqa: E402,E702 Phase 2 commands
+from .agentmap.cli import register as _register_map; _register_map(main)  # noqa: E402,E702 agent map
 
 if __name__ == "__main__":
     main()

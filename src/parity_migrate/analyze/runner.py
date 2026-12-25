@@ -346,6 +346,8 @@ def run_analyze(proj: Project, llm: LLMClient, *, log: Callable[[str], None] = l
     doc = render_understanding(graph, meta, inv.counts, coverage=coverage_dict(cov), previous=prev)
     (proj.docs / "understanding.latest.md").write_text(doc)
     write_graph_html(proj.docs / "graph.html", graph, title=meta["name"])
+    from .. import agentmap  # evidenced rules become agent-map checkpoints (best effort)
+    agentmap.hook("analysis checkpoints", agentmap.seed_legacy, proj)
     failed_chunks = sorted(k for k in failures if k in by_id)
     totals = record_session_cost(proj.audit_dir, usd=meter.usd, tokens_in=meter.tokens_in,
                                  tokens_out=meter.tokens_out, calls=meter.calls,

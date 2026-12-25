@@ -26,6 +26,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 llm = ["litellm>=1.40"]
+agentmap = ["graphifyy>=0.9"]  # optional code graph for the agent map (parity map)
 
 [project.scripts]
 parity = "parity_migrate.cli:main"

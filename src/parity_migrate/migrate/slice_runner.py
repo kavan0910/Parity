@@ -1000,6 +1000,10 @@ def generate(project, *, slice_id: str | None = None, all_slices: bool = False, 
             warnings.append(f"codemod {m['name']}: {m['status']}: {m['reason']}")
     rep = runner.run(ids)
     rep.codemods = mods
+    from .. import agentmap  # the new service ships with an agent map (best effort, its own agent commit)
+    if agentmap.hook("target", agentmap.build_target, project) is None and agentmap.enabled():
+        warnings.append("agent map not rebuilt (uncommitted changes in target_code/ or an error); "
+                        "run `parity map build PROJECT --side target`")
     rep.warnings = warnings + rep.warnings
     return rep
 

@@ -226,6 +226,38 @@ Prints the audit log with totals (calls, tokens, USD).
 parity audit orders.migration --format json | jq '.[] | select(.status=="error")'
 ```
 
+### `map build|find|note|show PATH [--side legacy|target]`
+The agent map makes a service cheap for a model to navigate: a book-style index plus checkpoints, in
+[TOON](https://github.com/toon-format/toon) (one header per table, then one comma-separated row per item: about a
+third of the tokens of the same JSON). PATH is a project folder or any repository. Parity builds it by itself at the
+two moments a model first meets a service: after `extract` (legacy code, written to `facts/agentmap/` so your
+repository is never changed) and after `generate` (written to `target_code/.agent/`, with an `AGENTS.md` section and a
+`CLAUDE.md` pointing at it, committed as its own `agent map: ...` commit and left out of slice diffs).
+
+| File | What it holds |
+|---|---|
+| `index.toon` | `chapters` (feature groups with keywords), `entry` (route to handler with lines), `hubs` (most connected types), `types` and `functions`, each row with its file and exact line range |
+| `checkpoints.toon` | answers already found: topic, file, lines, a hash of those lines, a note. `analyze` seeds it with the evidenced business rules, jobs and integrations |
+| `manifest.toon` | file hashes at build time, to report what changed since and which checkpoints went stale |
+
+```bash
+parity map build orders.migration --side target          # rebuild (and commit) the generated service's map
+parity map find  orders.migration "late fee" --code      # checkpoints first, then entries, types, functions
+parity map note  orders.migration "late fee cap" --at billing/Fees.java:40-58 --note "capped at 10.00"
+```
+An agent with no Parity installed uses the same files with grep: every row is self-contained, so
+`grep -n -i fee .agent/index.toon` gives the file and the lines to read. A checkpoint whose lines have changed is
+reported as stale rather than trusted.
+
+With [graphify](https://github.com/Graphify-Labs/graphify) installed (`pip install ".[agentmap]"`), the build first
+runs graphify's code graph to get chapters from its communities, hub scores from real references and calls, and what
+each class uses. graphify runs on a temporary copy with every `*_API_KEY`/`*_TOKEN`/`*_SECRET` variable removed and
+only its local AST passes, so no code is sent anywhere. Without it, the map comes from Parity's own tree-sitter facts
+and chapters follow folders. The automatic builds after `extract` and `generate` start no other program, so they
+use graphify only when you opt in with `PARITY_GRAPHIFY=1` (or `PARITY_GRAPHIFY=/path/to/graphify`); `parity map build`
+uses it whenever it is installed, `PARITY_GRAPHIFY=0` skips it everywhere, and `PARITY_AGENTMAP=0` turns the
+automatic builds off.
+
 ## 5. LLM configuration
 
 `--config FILE` takes a JSON file; the settings may sit under a top-level `"llm"` key. Two ready-made files
