@@ -135,6 +135,25 @@ For strangler projects add `harness build|up $P --composite`, `harness flip $P S
 and `equivalence` accept `--offline` to run without a model: deterministic layers only, and `generate` writes
 placeholder edits, so that is for trying the flow, not for a real migration.
 
+## Agent map
+
+Parity makes each service easy and cheap for a coding agent to navigate. It writes a compact index of the service in
+[TOON](https://github.com/toon-format/toon), which uses fewer tokens than JSON. Like the index of a book, it lists
+chapters, entry points, hub types and functions, each with its file and line range.
+
+* `extract` writes the legacy map to `facts/agentmap/`. After `analyze`, the map is seeded with the rules found in
+  the analysis, along with their evidence.
+* `generate` writes the same map into the new service (`.agent/`), adds a section to `AGENTS.md`, and commits the map
+  as its own commit.
+* `parity map find my-service.migration "late fee"` answers "where is this?" with a file and lines.
+* `parity map note` saves a checkpoint, so a later session can skip work already done. A checkpoint whose lines have
+  changed is reported as stale.
+* Agents without Parity installed can use the same files with `grep`.
+
+The automatic builds start no other program. [graphify](https://github.com/Graphify-Labs/graphify) adds a real code
+graph: install the extra with `pip install ".[agentmap]"`. `parity map build` uses it whenever it is installed; for the
+automatic builds, opt in with `PARITY_GRAPHIFY=1`. More in [user guide section 4](docs/user-guide.md).
+
 ## Hosted platform (in development, 0.3.0)
 
 Beyond the CLI, the repo is growing a multi-tenant web product: a FastAPI backend and worker, a Next.js UI and a
@@ -158,6 +177,7 @@ Web on http://localhost:3000, API on http://localhost:8000. See the [runbook](do
 |---|---|
 | `src/parity_migrate/` | Engine and CLI (pip-installable) |
 | `src/parity_migrate/migrate/` | Phase 2: contract gate, target fit, planner, tests, exec sandbox, harness, generation loop, equivalence, approvals, config/schema, router, cut-over, metrics |
+| `src/parity_migrate/agentmap/` | Agent map: TOON index, graphify pass, lookup and checkpoints, `parity map` |
 | `src/parity_migrate/service.py` | Library API (`run_stage`) for the backend and other hosts |
 | `eval/repos/` | Hand-labelled fixture repos (Phase 1 scoring) with runnable `harness/` folders |
 | `eval/targets/` | Phase 2 target pairs: target spec, hidden reference suite, quirks, canaries, recorded reference run, baseline |

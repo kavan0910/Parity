@@ -46,6 +46,7 @@ import click
 from pydantic import BaseModel, ConfigDict, Field
 
 from .models import SliceApproval, is_id
+from .targetrepo import NOT_REVIEWED
 from .paths import Phase2Layout
 from .state import atomic_write_json, file_lock, now_iso, read_json, sha256_file
 
@@ -507,8 +508,8 @@ def slice_diff(project, slice_id: str) -> dict:
         base, label = diff_base(project, slice_id)
         args = ("diff", "--no-color", "--no-ext-diff", "--no-textconv", "--find-renames")
         out.update(base=base, base_label=label, head=head,
-                   stat=git(project, *args, "--stat", base, head, "--")[:20_000],
-                   diff=git(project, *args, base, head, "--"))
+                   stat=git(project, *args, "--stat", base, head, "--", *NOT_REVIEWED)[:20_000],
+                   diff=git(project, *args, base, head, "--", *NOT_REVIEWED))
         if len(out["diff"]) > MAX_DIFF_BYTES:
             out["diff"], out["truncated"] = out["diff"][:MAX_DIFF_BYTES], True
     except GitError as e:

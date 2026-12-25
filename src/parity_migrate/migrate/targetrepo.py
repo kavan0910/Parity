@@ -30,6 +30,11 @@ _SKIP_SEED = frozenset({".git", ".hg", ".svn", "node_modules", ".venv", "venv", 
                         ".mypy_cache", ".pytest_cache"})
 
 
+# The agent map (parity_migrate.agentmap) is generated navigation data, rebuilt and committed after `generate`:
+# keep it out of the diffs that reviewers (the model and people) read for a slice.
+NOT_REVIEWED = (".", ":(exclude).agent")
+
+
 class RepoError(RuntimeError):
     pass
 
@@ -190,7 +195,7 @@ def diff(project, base: str, tip: str = "HEAD", context: int = 3) -> str:
     if not base:
         return ""
     r = git(_root(project), "diff", "--no-color", "--no-ext-diff", "--no-textconv", f"-U{context}", base, tip,
-            "--", check=False)
+            "--", *NOT_REVIEWED, check=False)
     return r.stdout
 
 
